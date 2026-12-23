@@ -12,12 +12,12 @@ ul{list-style:none}
 h1,h2,h3{color:var(--green);font-weight:500;line-height:1.25;text-wrap:balance}
 svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .sprite{position:absolute;width:0;height:0}
-button,input,textarea{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--lapis);outline-offset:2px}
 .noscript{padding:32px;text-align:center}
 .hint{font-size:14px;color:var(--soft)}
 .error{color:var(--red);font-size:15px;font-weight:500}
-.error:empty,.summary:empty,.updated:empty{display:none}
+.error:empty,.summary:empty{display:none}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--green);font-weight:500;font-size:15px;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s,border-color .15s}
 .btn:hover{border-color:var(--gold);background:#f7eed8}
@@ -28,33 +28,26 @@ button,input,textarea{font:inherit;color:inherit}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.quiet{background:none;border-color:transparent;padding:10px 12px}
 .btn.quiet:hover{background:#f3e8cc}
-.wide{width:100%}
-.busy svg{animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 
 label{display:block;font-weight:500;font-size:15px;color:var(--green)}
-input:not([type=checkbox]),textarea{width:100%;min-height:48px;padding:11px 14px;font-size:16px;background:#fff;border:1px solid #a8956a;border-radius:6px}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:11px 14px;font-size:16px;background:#fff;border:1px solid #a8956a;border-radius:6px}
 textarea{resize:vertical;line-height:1.5}
-input:focus,textarea:focus{outline:3px solid var(--lapis);outline-offset:0;border-color:transparent}
-
-.login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
-.login-card{width:100%;max-width:420px;padding:44px 28px 32px;background:var(--card);border:1px solid var(--gold);outline:1px solid var(--line);outline-offset:5px}
-.login-card h1{font-size:38px;text-align:center}
-.login-card h1+.rule+p{text-align:center;margin-bottom:32px;color:var(--soft)}
-.rule{height:1px;background:var(--gold);width:96px;margin:14px auto 16px;position:relative}
-.rule:after{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;background:var(--card);border:1px solid var(--gold);transform:translate(-50%,-50%) rotate(45deg)}
-.login-card input{margin:8px 0}
-.login-card .btn{margin-top:20px}
-.login-card .error{margin-top:10px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--lapis);outline-offset:0;border-color:transparent}
 
 .top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--gold);padding-top:env(safe-area-inset-top)}
 .top-in{max-width:1240px;margin:auto;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .top h1{font-size:22px}
 .top h1 span{font-weight:400;font-size:15px;color:var(--soft);margin-left:6px}
 .top-actions{display:flex}
-.wide-only{display:none}
-.demo{background:var(--blush);color:#5f1320;font-size:14px;padding:10px 16px;text-align:center}
-
+.notice,.reply{max-width:1208px;margin:16px 16px 0;padding:14px 16px;border-radius:8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.notice{background:var(--blush);color:#5f1320}
+.notice p,.reply p{flex:1 1 220px;overflow-wrap:anywhere}
+.reply{background:var(--card);border:1px solid var(--green);color:var(--green);font-weight:500}
+.reply.warn{border-color:var(--red);color:var(--red)}
+.reply div{display:flex;gap:4px}
+.device{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.device h2{font-size:16px;margin-bottom:4px}
+.tools .all{grid-column:1/-1}
 .layout{max-width:1240px;margin:auto;padding:16px 16px calc(48px + env(safe-area-inset-bottom));display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 .totals{background:var(--green);color:var(--paper);border-radius:8px;padding:22px 20px 16px}
 .totals dl{display:grid}
@@ -70,7 +63,6 @@ input:focus,textarea:focus{outline:3px solid var(--lapis);outline-offset:0;borde
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .tools .primary{grid-column:1/-1}
 .tools .btn{padding-inline:10px}
-.updated{margin-top:12px;text-align:center}
 
 .search{position:relative}
 .search svg{position:absolute;left:14px;top:14px;color:var(--soft);pointer-events:none}
@@ -109,6 +101,9 @@ dialog h2{font-size:22px;margin-bottom:18px}
 dialog input:not([type=checkbox]),dialog textarea{margin:6px 0 4px}
 dialog label+input+label{margin-top:14px}
 dialog .error{margin-top:14px}
+#editOnly{margin-top:18px}
+#editOnly select{margin-top:6px}
+.stale{color:var(--red)}
 .steppers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .stepper>div{display:flex;margin-top:6px;border:1px solid #a8956a;border-radius:6px;background:#fff}
 .stepper button{flex:none;width:44px;height:48px;display:grid;place-items:center;border:0;background:none;color:var(--green);cursor:pointer;border-radius:6px}
@@ -133,11 +128,14 @@ tr.bad td{background:#fbeae5}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,20px);width:max-content;max-width:calc(100% - 32px);background:var(--green);color:var(--paper);padding:12px 20px;border-radius:6px;font-size:15px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,transform .2s,visibility .2s;z-index:20}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 
-@media(min-width:560px){.dlg-actions .btn{flex:none}dialog{padding:28px}.wide-only{display:inline}}
+@media(min-width:560px){.dlg-actions .btn{flex:none}dialog{padding:28px}}
 @media(min-width:700px) and (max-width:959px),(min-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:960px){
   .layout{grid-template-columns:320px minmax(0,1fr);gap:36px;padding:32px 24px 64px}
   .top-in{padding:10px 16px 10px 24px}
-  .side{position:sticky;top:100px;align-self:start}
+  .notice,.reply{margin:20px 24px 0}
 }
+@media(min-width:1256px){.notice,.reply{margin-inline:auto}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+/* On phones the guest list comes before the backup buttons. */
+@media(max-width:959px){.side{display:contents}.side>.tools{margin-top:-10px}.main{order:1}.device{order:2;margin-top:0}}

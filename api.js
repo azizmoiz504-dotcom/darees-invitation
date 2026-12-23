@@ -1,155 +1,133 @@
-/* DareesAPI: talks to the Google Sheet, or to this browser only when apiUrl is blank (demo). */
+/*
+  DareesAPI: no server. The invitation details travel inside the guest's own link,
+  and the reply travels back to the host inside a WhatsApp message.
+*/
 (function () {
   "use strict";
-  var url = String((window.DAREES && window.DAREES.apiUrl) || "").trim();
-  var demo = !url;
-  var MAX_EACH = 50, MAX_ADD = 300;
+  var MAX_EACH = 50, MAX_NAME = 80, MAX_MESSAGE = 500, MAX_TOKEN = 6000, memory = {};
+  var BROKEN = "We could not open this invitation. Please open the full link from your WhatsApp message.";
 
-  function fail(message, code) {
-    var e = new Error(message);
-    e.code = code || "error";
-    return e;
-  }
-
-  /* ---------- live mode ---------- */
-  async function request(target, options) {
-    var ctl = new AbortController();
-    var timer = setTimeout(function () { ctl.abort(); }, 30000);
-    var data;
-    try {
-      var res = await fetch(target, Object.assign({
-        cache: "no-store", credentials: "omit", redirect: "follow", signal: ctl.signal
-      }, options));
-      var text = await res.text();
-      try { data = JSON.parse(text); } catch (_) { data = null; }
-    } catch (err) {
-      throw err && err.name === "AbortError"
-        ? fail("This is taking too long. Please check your internet and try again.", "timeout")
-        : fail("We could not connect. Please check your internet and try again.", "network");
-    } finally {
-      clearTimeout(timer);
-    }
-    if (!data || typeof data !== "object") throw fail("Something went wrong. Please try again in a moment.", "server");
-    if (!data.ok) throw fail(data.error || "Something went wrong. Please try again.", data.code);
-    return data;
-  }
-  function post(body) {
-    // text/plain avoids a CORS preflight, which Apps Script cannot answer.
-    return request(url, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(body)
-    });
-  }
-
-  var live = {
-    async getGuest(id) {
-      var sep = url.indexOf("?") < 0 ? "?" : "&";
-      return (await request(url + sep + "action=guest&id=" + encodeURIComponent(id || ""))).guest;
-    },
-    async reply(id, r) {
-      r = r || {};
-      return (await post({ action: "reply", id: id, status: r.status, men: r.men, women: r.women, message: r.message })).guest;
-    },
-    async hostList(key) { return (await post({ action: "hostList", key: key })).guests; },
-    async hostAdd(key, guests) { return (await post({ action: "hostAdd", key: key, guests: guests })).guests; },
-    async hostUpdate(key, id, patch) { return (await post({ action: "hostUpdate", key: key, id: id, patch: patch })).guest; },
-    async hostDelete(key, id) { await post({ action: "hostDelete", key: key, id: id }); return true; }
-  };
-
-  /* ---------- demo mode: same rules as Code.gs, kept in this browser ---------- */
-  var STORE = "darees-demo", memory = null;
-  function read() {
-    var rows = null;
-    try { rows = JSON.parse(localStorage.getItem(STORE)); } catch (_) { rows = memory; }
-    if (!Array.isArray(rows)) rows = memory || [];
-    if (!rows.some(function (g) { return g.id === "demo"; })) {
-      rows.unshift({ id: "demo", name: "Guest", phone: "", men: 2, women: 2, status: "", menComing: 0, womenComing: 0, message: "", updatedAt: "", sentAt: "" });
-    }
-    return rows;
-  }
-  function write(rows) {
-    memory = rows;
-    try { localStorage.setItem(STORE, JSON.stringify(rows)); } catch (_) { /* private browsing */ }
-  }
+  function fail(message, code) { var e = new Error(message); e.code = code || "error"; return e; }
   function count(v, max) {
     var n = Math.floor(Number(v));
     return isFinite(n) ? Math.min(Math.max(n, 0), max) : 0;
   }
-  function clean(v, max) { return String(v == null ? "" : v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, max); }
-  function newId() {
-    var a = new Uint8Array(16), abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-    crypto.getRandomValues(a);
-    return Array.from(a, function (b) { return abc[b % abc.length]; }).join("");
+  function tidy(s) { return s.replace(/[\uD800-\uDFFF]/gu, ""); } // half an emoji cannot go in a link
+  function clean(v, max) {
+    return tidy(tidy(String(v == null ? "" : v)).replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim().slice(0, max));
   }
-  function pub(g) {
-    return { id: g.id, name: g.name, men: g.men, women: g.women, status: g.status, menComing: g.menComing, womenComing: g.womenComing, message: g.message };
-  }
-  function find(rows, id) {
-    var g = rows.find(function (x) { return x.id === id; });
-    if (!g) throw fail("We could not find this invitation. Please check your link.", "notfound");
-    return g;
-  }
-  function auth(key) { if (key !== "demo") throw fail("That host key is not right.", "auth"); }
-  function details(g) {
-    var d = {
-      name: clean(g && g.name, 80).replace(/\s+/g, " "),
-      phone: String((g && g.phone) || "").replace(/\D/g, ""),
-      men: count(g && g.men, MAX_EACH),
-      women: count(g && g.women, MAX_EACH)
-    };
-    if (!d.name) throw fail("Please enter a name.", "invalid");
-    if (d.phone.length < 8 || d.phone.length > 15) throw fail("Please check the WhatsApp number for " + d.name + ".", "invalid");
-    if (d.men + d.women < 1) throw fail("Please invite at least one person for " + d.name + ".", "invalid");
-    return d;
+  function validId(id) { return typeof id === "string" && /^[A-Za-z0-9]{8,40}$/.test(id); }
+  function people(men, women) {
+    var out = [];
+    if (men) out.push(men + (men === 1 ? " man" : " men"));
+    if (women) out.push(women + (women === 1 ? " woman" : " women"));
+    return out.join(", ") || "no one";
   }
 
-  var local = {
-    async getGuest(id) { return pub(find(read(), id)); },
-    async reply(id, r) {
-      r = r || {};
-      var rows = read(), g = find(rows, id);
-      if (r.status !== "yes" && r.status !== "no") throw fail("Please choose whether you are coming.", "invalid");
-      var men = r.status === "yes" ? count(r.men, g.men) : 0;
-      var women = r.status === "yes" ? count(r.women, g.women) : 0;
-      if (r.status === "yes" && men + women < 1) throw fail("Please choose at least one person.", "invalid");
-      g.status = r.status; g.menComing = men; g.womenComing = women;
-      g.message = clean(r.message, 500); g.updatedAt = new Date().toISOString();
-      write(rows);
-      return pub(g);
+  /* ---------- links ---------- */
+  function encode(list) {
+    var json = JSON.stringify(list), out;
+    do {
+      var bin = "";
+      new TextEncoder().encode(json).forEach(function (b) { bin += String.fromCharCode(b); });
+      out = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      json += " "; // WhatsApp can drop a - or _ at the very end of a link, so never end on one
+    } while (/[-_]$/.test(out));
+    return out;
+  }
+  function decode(token) {
+    try {
+      if (typeof token !== "string" || token.length > MAX_TOKEN || !/^[A-Za-z0-9_-]+$/.test(token)) return null;
+      var bin = atob(token.replace(/-/g, "+").replace(/_/g, "/"));
+      var list = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, function (c) { return c.charCodeAt(0); })));
+      return Array.isArray(list) ? list : null;
+    } catch (_) { return null; }
+  }
+  function base() {
+    var set = String((window.DAREES && window.DAREES.siteUrl) || "").trim().replace(/[?#].*$/, "");
+    if (!set) return new URL("./", location.href.split(/[?#]/)[0]).href;
+    return set.replace(/\/*$/, "/");
+  }
+  function inviteLink(g, hostPhone) {
+    return base() + "#g=" + encode([g.id, g.name, g.men, g.women, hostPhone]);
+  }
+  /** Turns the coded part of a "For the hosts" link back into a reply, or null if it is damaged. */
+  function readReply(token) {
+    var a = decode(token);
+    if (!a || !validId(a[0]) || (a[2] !== "yes" && a[2] !== "no")) return null;
+    var yes = a[2] === "yes", t = Number(a[6]);
+    var r = {
+      id: a[0], name: clean(a[1], MAX_NAME), status: a[2],
+      menComing: yes ? count(a[3], MAX_EACH) : 0, womenComing: yes ? count(a[4], MAX_EACH) : 0,
+      message: clean(a[5], MAX_MESSAGE)
+    };
+    if (!r.name || !(t > 0) || (yes && r.menComing + r.womenComing < 1)) return null;
+    r.updatedAt = new Date(Math.min(t, Date.now())).toISOString();
+    return r;
+  }
+
+  /* ---------- the guest's saved reply, on the guest's own phone ---------- */
+  function saved(id) {
+    try { return JSON.parse(localStorage.getItem("darees-reply-" + id)) || memory[id]; } catch (_) { return memory[id]; }
+  }
+  function keep(id, r) {
+    memory[id] = r;
+    try { localStorage.setItem("darees-reply-" + id, JSON.stringify(r)); } catch (_) { /* private browsing */ }
+  }
+
+  function open(token) {
+    var a = token === "demo" ? ["demo", "Guest", 2, 2, ""] : decode(token);
+    if (!a) throw fail(BROKEN, "notfound");
+    var g = { id: a[0], name: clean(a[1], MAX_NAME), men: count(a[2], MAX_EACH), women: count(a[3], MAX_EACH), status: "", menComing: 0, womenComing: 0, message: "" };
+    var phone = String(a[4] == null ? "" : a[4]);
+    if (token !== "demo" && (!validId(g.id) || !/^[1-9]\d{7,14}$/.test(phone))) throw fail(BROKEN, "notfound");
+    if (!g.name || g.men + g.women < 1) throw fail(BROKEN, "notfound");
+    return { guest: g, phone: phone };
+  }
+  function whatsappUrl(g, phone, at) {
+    if (!phone) return "";
+    var text = "Salaam, this is " + g.name + ".\n\n" +
+      (g.status === "yes" ? "Coming to the Darees: " + people(g.menComing, g.womenComing) + "." : "Not able to come to the Darees.") +
+      (g.message ? "\n\n" + g.message : "") +
+      "\n\nFor the hosts:\n" + base() + "host.html#r=" +
+      encode([g.id, g.name, g.status, g.menComing, g.womenComing, g.message, at]);
+    return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+  }
+
+  window.DareesAPI = {
+    demo: false,
+    /** The coded part of this page's link, or "" if there is none. */
+    guestId: function () {
+      var m = /[#&]g=([A-Za-z0-9_-]+)/.exec(location.hash) || /[?&]g=([A-Za-z0-9_-]+)/.exec(location.search);
+      return m ? m[1] : "";
     },
-    async hostList(key) { auth(key); return read(); },
-    async hostAdd(key, guests) {
-      auth(key);
-      if (!Array.isArray(guests) || !guests.length) throw fail("There are no guests to add.", "invalid");
-      if (guests.length > MAX_ADD) throw fail("Please add at most 300 guests at a time.", "invalid");
-      var rows = read();
-      var added = guests.map(function (g) {
-        return Object.assign({ id: newId() }, details(g), { status: "", menComing: 0, womenComing: 0, message: "", updatedAt: "", sentAt: "" });
-      });
-      write(rows.concat(added));
-      return added;
-    },
-    async hostUpdate(key, id, patch) {
-      auth(key);
-      patch = patch || {};
-      var rows = read(), g = find(rows, id);
-      if (["name", "phone", "men", "women"].some(function (k) { return k in patch; })) {
-        Object.assign(g, details(Object.assign({}, g, patch)));
-        g.menComing = Math.min(g.menComing, g.men); g.womenComing = Math.min(g.womenComing, g.women);
-        if (g.status === "yes" && g.menComing + g.womenComing < 1) g.status = "";
+    async getGuest(token) {
+      var o = open(token), g = o.guest, r = saved(g.id);
+      g.whatsappUrl = "";
+      if (r && (r.status === "yes" || r.status === "no")) {
+        var men = r.status === "yes" ? count(r.men, g.men) : 0, women = r.status === "yes" ? count(r.women, g.women) : 0;
+        if (r.status === "no" || men + women > 0) {
+          g.status = r.status; g.menComing = men; g.womenComing = women; g.message = clean(r.message, MAX_MESSAGE);
+          g.whatsappUrl = whatsappUrl(g, o.phone, Number(r.at) || Date.now());
+        }
       }
-      if ("sentAt" in patch) g.sentAt = patch.sentAt ? new Date().toISOString() : "";
-      write(rows);
       return g;
     },
-    async hostDelete(key, id) {
-      auth(key);
-      var rows = read(); find(rows, id);
-      write(rows.filter(function (g) { return g.id !== id; }));
-      return true;
-    }
+    async reply(token, r) {
+      r = r || {};
+      var o = open(token), g = o.guest, yes = r.status === "yes";
+      if (!yes && r.status !== "no") throw fail("Please choose whether you are coming.", "invalid");
+      g.status = r.status;
+      g.menComing = yes ? count(r.men, g.men) : 0;
+      g.womenComing = yes ? count(r.women, g.women) : 0;
+      if (yes && g.menComing + g.womenComing < 1) throw fail("Please choose at least one person.", "invalid");
+      g.message = clean(r.message, MAX_MESSAGE);
+      var at = Date.now();
+      keep(g.id, { status: g.status, men: g.menComing, women: g.womenComing, message: g.message, at: at });
+      g.whatsappUrl = whatsappUrl(g, o.phone, at);
+      return g;
+    },
+    // Shared with the host page.
+    tools: { clean: clean, count: count, validId: validId, people: people, inviteLink: inviteLink, readReply: readReply }
   };
-
-  window.DareesAPI = Object.assign({ demo: demo }, demo ? local : live);
 })();

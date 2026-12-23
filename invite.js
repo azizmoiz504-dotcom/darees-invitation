@@ -33,7 +33,7 @@
       coverLine: 'أنتم مدعوون', coverTap: 'اضغط للفتح', skip: 'تخطي', heroWith: 'لقاء سعيد مع', heroNames: 'مصطفى وعباس وحذيفة', cue: 'دعوتكم',
       dear: 'إلى', generic: 'يسعدنا أن ندعوكم',
       inv1: 'بعض الأيام لا تكتمل فرحتها إلا بحضور من نحب.',
-      inv2: 'نقيم درساً ويسعدنا كثيراً أن تكونوا معنا، لنجتمع ونتشارك بركة المجلس وفرحة اللقاء.',
+      inv2: 'نقيم دريساً ويسعدنا كثيراً أن تكونوا معنا، لنجتمع ونتشارك بركة المجلس وفرحة اللقاء.',
       countsTitle: 'هذه الدعوة لعدد', man: 'رجال', men: 'رجال', woman: 'نساء', women: 'نساء',
       hostsTitle: 'يستضيفكم بكل سرور',
       soonTitle: 'التفاصيل قريباً', soonNote: 'ما زلنا نختار اليوم والمكان. ستظهر التفاصيل في هذه الصفحة، فاحتفظوا بالرابط من فضلكم.',
@@ -51,8 +51,7 @@
     }
   };
   var lang = store('localStorage', 'darees-lang') === 'ar' ? 'ar' : 'en';
-  /* AL-KANZ sets a wide gap before a full stop, so Arabic lines end without one */
-  var t = function (k) { return lang === 'ar' ? T.ar[k].replace(/\.$/, '') : T.en[k]; };
+  var t = function (k) { return T[lang][k]; };
 
   var guest = null, loadState = 'none', saved = null;
   var gid = (function () {
@@ -207,7 +206,7 @@
   /* ---------- opening ---------- */
   var cover = $('cover'), covering = !root.classList.contains('seen') && !calm, coverTimer;
   function music() { try { if (window.DareesAudio && window.DareesAudio.start) window.DareesAudio.start(); } catch (e) {} }
-  var SKIPS = ['wheel', 'touchmove', 'keydown', 'scroll'];
+  var SKIPS = ['wheel', 'keydown'];
   function leave(quick) {
     if (!covering) return; covering = false; clearTimeout(coverTimer);
     store('sessionStorage', 'darees-open', '1');
@@ -218,14 +217,14 @@
   }
   function onSkip(e) {
     if (e.type === 'keydown' && (e.key === 'Tab' || e.key === 'Shift' || ((e.key === 'Enter' || e.key === ' ') && cover.contains(e.target)))) return;
+    if (e.type === 'keydown') music();
     leave(true);
   }
   if (covering) {
     $('coverOpen').addEventListener('click', function () { music(); leave(false); });
     $('coverSkip').addEventListener('click', function () { music(); leave(true); });
     SKIPS.forEach(function (e) { addEventListener(e, onSkip, { passive: true }); });
-    coverTimer = setTimeout(function () { leave(false); }, 1900);
-    all('.cover-vine').forEach(function (c) { drawVine(c, 1500); });
+    all('.cover-vine').forEach(function (c) { drawVine(c, 1900); });
   } else { cover.remove(); startEmblem(); }
   /* a tap while the emblem is still drawing completes it */
   addEventListener('pointerdown', function () { if (emblemStarted) { live.forEach(function (f) { f(); }); live = []; } }, { passive: true });
@@ -259,10 +258,11 @@
     Promise.resolve().then(function () { return window.DareesAPI.getGuest(gid); }).then(function (g) {
       if (!g || !g.name) throw new Error(T.en.needLink);
       guest = { name: String(g.name), men: num(g.men), women: num(g.women) };
+      waUrl = goodUrl(g.whatsappUrl);
       if (g.status === 'yes' || g.status === 'no') saved = { status: g.status, men: Math.min(num(g.menComing), guest.men), women: Math.min(num(g.womenComing), guest.women), message: String(g.message || '') };
       loadState = 'ready'; editing = !saved; fillForm(); renderGuest();
       [$('dear'), $('coverName')].forEach(function (e) { if (!e) return; e.classList.add('wait'); void e.offsetWidth; e.classList.remove('wait'); });
-    }).catch(function (e) { loadState = 'error'; loadMsg = e instanceof TypeError ? '' : e && e.message; renderGuest(); })
+    }).catch(function (e) { loadState = 'error'; badLink = !!e && e.code === 'notfound'; loadMsg = e instanceof TypeError ? '' : e && e.message; renderGuest(); })
       .then(function () { clearTimeout(slow); renderRsvp(); });
   }
 
@@ -322,7 +322,7 @@
   }
 
   /* ---------- reply ---------- */
-  var form = $('form'), msg = $('message'), pick = { status: '', men: 0, women: 0 }, editing = true, busy = false, loadMsg = '', errKey = '';
+  var form = $('form'), msg = $('message'), pick = { status: '', men: 0, women: 0 }, editing = true, busy = false, loadMsg = '', errKey = '', badLink = false;
   function fillForm() {
     pick = saved ? { status: saved.status, men: saved.men, women: saved.women } : { status: '', men: guest.men, women: guest.women };
     if (pick.status === 'no') { pick.men = guest.men; pick.women = guest.women; }
@@ -337,8 +337,8 @@
   }
   function renderRsvp() {
     var ready = loadState === 'ready';
-    $('rsvpNote').textContent = loadState === 'none' ? t('needLink') : loadState === 'loading' ? t('loading') : loadState === 'error' ? (lang === 'en' && loadMsg || t('loadFail')) : '';
-    $('rsvpRetry').hidden = loadState !== 'error';
+    $('rsvpNote').textContent = loadState === 'none' ? t('needLink') : loadState === 'loading' ? t('loading') : loadState === 'error' ? (lang === 'en' && loadMsg || t(badLink ? 'needLink' : 'loadFail')) : '';
+    $('rsvpRetry').hidden = loadState !== 'error' || badLink;
     $('rsvpIntro').hidden = loadState === 'none';
     form.hidden = !(ready && editing); $('done').hidden = !(ready && !editing);
     if (!ready) return;
@@ -348,7 +348,7 @@
       var y = saved.status === 'yes';
       $('doneTitle').textContent = t(y ? 'doneYes' : 'doneNo');
       $('doneText').textContent = t(y ? 'doneYesText' : 'doneNoText').replace('{c}', people(saved));
-      $('donePress').textContent = t('press');
+      $('donePress').textContent = t('press'); $('donePress').hidden = $('waAgain').hidden = !waUrl;
       $('doneMsg').textContent = saved.message; $('doneMsg').hidden = !saved.message; $('doneMsg').dir = 'auto';
     }
   }
@@ -393,8 +393,7 @@
   });
   $('change').addEventListener('click', function () { editing = true; fillForm(); renderRsvp(); (form.querySelector(':checked') || form.elements[1]).focus({ preventScroll: true }); });
   $('waAgain').addEventListener('click', function () {
-    if (waUrl) { if (!openWa()) location.href = waUrl; return; }
-    Promise.resolve().then(function () { return window.DareesAPI.reply(gid, saved); }).then(function (g) { waUrl = goodUrl(g && g.whatsappUrl); if (waUrl && !openWa()) location.href = waUrl; }).catch(function () {});
+    if (waUrl && !openWa()) location.href = waUrl;
   });
   $('rsvpRetry').addEventListener('click', load);
   addEventListener('hashchange', function () { if (/[#&]g=/.test(location.hash)) location.reload(); });
@@ -432,7 +431,7 @@
   var hero = $('hero'), vl = hero.querySelector('.vine-l'), vr = hero.querySelector('.vine-r'), tick = false, heroOn = true;
   addEventListener('scroll', function () {
     if (tick || !heroOn) return; tick = true;
-    requestAnimationFrame(function () { tick = false; var y = Math.max(0, scrollY); vl.style.transform = 'translate3d(0,' + y * -.05 + 'px,0)'; vr.style.transform = 'translate3d(0,' + y * -.1 + 'px,0)'; });
+    requestAnimationFrame(function () { tick = false; var y = Math.max(0, scrollY); vl.style.transform = 'translate3d(0,' + y * -.02 + 'px,0)'; vr.style.transform = 'translate3d(0,' + y * (innerWidth < 960 ? -.02 : -.06) + 'px,0)'; });
   }, { passive: true });
 
   var pc = $('petals'), cx = pc.getContext('2d'), ps = [], imgs = [], raf = 0, W, H, D, last = 0;

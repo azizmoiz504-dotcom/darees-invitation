@@ -3,13 +3,9 @@
   Keep the "quote marks" and the commas exactly as they are.
   Anything left blank ("") shows "Details coming soon" on the invitation.
 
-  This file is PUBLIC. Never put guest names, phone numbers or the host key here.
+  This file is PUBLIC. Never put guest names or phone numbers here.
 */
 window.DAREES = {
-  // The web app link from Google Apps Script (ends in /exec). See SETUP.md.
-  // While this is blank the site runs as a demo and nothing is saved online.
-  apiUrl: "",
-
   // The address of this website, ending in a slash. If left blank, it is worked out for you.
   siteUrl: "https://azizmoiz504-dotcom.github.io/darees-invitation/",
 

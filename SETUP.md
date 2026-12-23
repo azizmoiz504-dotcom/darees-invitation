@@ -1,38 +1,33 @@
-# Setting up the Darees invitation
+# Using the Darees invitation
 
-Until step 3 is done, the site is a demo: replies stay in one browser only, and the host key is `demo`. Do not send real invitations before then.
+There is nothing to connect. The website runs on GitHub Pages, and replies come to you on WhatsApp.
 
-## 1. Make the guest list (once)
+## Before you start
 
-1. Open [sheets.new](https://sheets.new) and name the sheet "Darees". Keep it private.
-2. Choose **Extensions > Apps Script**.
-3. Delete what is there, paste in everything from `Code.gs`, and press **Save**.
-4. Choose **setup** at the top and press **Run**. Google asks for permission: check that it is your own project, then allow it.
-5. Go back to the sheet. Your **host key** is in the "Settings" tab. Share it only with the hosts.
+Choose **one phone or computer, and one browser**, for the guest list. The list is saved only there. Other hosts cannot see it, and a private window will not keep it. If you use an iPhone, use Safari and open the page at least once a week, because Safari can clear pages that are not used.
 
-## 2. Turn it on
+## Send invitations
 
-1. In Apps Script choose **Deploy > New deployment**, then the gear, then **Web app**.
-2. Set **Execute as** to **Me** and **Who has access** to **Anyone**.
-3. Press **Deploy** and copy the link that ends in `/exec`.
+1. Open `host.html` on your website and enter your WhatsApp number. Replies will come to it.
+2. Add guests one by one, or use **Paste a list**.
+3. Press **Send on WhatsApp** on a guest. WhatsApp opens with the message ready, and you press send.
+4. Try it with yourself first.
 
-"Anyone" lets guests reply without signing in. Each guest link shows only that guest. The full list needs the host key.
+## Save replies
 
-## 3. Connect the website
+1. The guest opens the link, answers, and sends you a WhatsApp message.
+2. Open the link under "For the hosts" in that message. The reply is saved and the totals change.
+3. If the link opens in another browser, copy the whole message and use **Paste a reply** on your list instead.
 
-1. Open `config.js` and paste the link between the quote marks after `apiUrl:`.
-2. Save and upload the file to GitHub.
-3. Open `host.html` on your site and enter the host key.
-4. Add yourself as a guest, open your link, and send a reply. It should appear in the sheet.
+If a guest tells you their answer another way, press **Edit** and set the reply yourself.
 
-## Changing the details
+## Keep it safe
 
-Edit `config.js`: date, time, place, map link and WhatsApp message. Notes in the file show how to write each one. Blank details show "Details coming soon". Guest links stay the same, so there is no need to send them again.
+- Press **Backup** often, and keep the file private because it has names and numbers. **Restore** puts it back, or moves the list to a new phone.
+- Each link holds the guest's name, how many are invited, and your WhatsApp number. Anyone who has the link can see these.
+- If you change a guest's name or numbers after sending, send them the new link. The old link still shows the old details.
+- Never put guest names or phone numbers in the website files. They are public.
 
-## Good to know
+## Change the event details
 
-- WhatsApp opens with the message ready. You press send yourself, one guest at a time.
-- The page marks a guest as sent when WhatsApp opens. If you did not send it, choose **Edit** and untick "Invitation sent".
-- If the host key gets out, run **changeHostKey** in Apps Script. A new key appears in "Settings".
-- If you change `Code.gs`, use **Deploy > Manage deployments > Edit > New version**. This keeps the same link.
-- Never put guest names, phone numbers or the host key in the website files. They are public.
+Edit `config.js`: date, time, place, map link and WhatsApp message. Notes in the file show how to write each one. Blank details show "Details coming soon". Links already sent show the new details by themselves.
