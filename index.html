@@ -6,11 +6,11 @@
 <title>Darees | An invitation</title>
 <meta name="description" content="You are warmly invited to a Darees, hosted with joy by Mustafa Nakhuda, Abbas Bhikapurwala and Huzaifa Rampurwala.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0f3b2e">
+<meta name="theme-color" content="#3f4d38">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Darees | An invitation">
 <meta property="og:description" content="You are warmly invited. Hosted with joy by Mustafa, Abbas and Huzaifa.">
-<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=1">
+<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The names of the three hosts in gold among flowers">
@@ -32,18 +32,18 @@
   setTimeout(function () { if (!window.__dareesReady) c.remove('js'); }, 3500);
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="invite.css">
-<link rel="stylesheet" href="audio.css">
-<script src="config.js" defer></script>
-<script src="api.js" defer></script>
-<script src="audio.js" defer></script>
-<script src="invite.js" defer></script>
+<link rel="stylesheet" href="invite.css?v=3">
+<link rel="stylesheet" href="audio.css?v=3">
+<script src="config.js?v=3" defer></script>
+<script src="api.js?v=3" defer></script>
+<script src="audio.js?v=3" defer></script>
+<script src="invite.js?v=3" defer></script>
 </head>
 <body>
 
 <div class="cover" id="cover">
-  <div class="sheet sheet-a"><canvas class="cover-vine" aria-hidden="true"></canvas></div>
-  <div class="sheet sheet-b"><canvas class="cover-vine" aria-hidden="true"></canvas></div>
+  <div class="sheet sheet-a"><img class="cover-vine" src="assets/vine.webp" alt="" aria-hidden="true"></div>
+  <div class="sheet sheet-b"><img class="cover-vine" src="assets/vine.webp" alt="" aria-hidden="true"></div>
   <button class="cover-open" id="coverOpen" type="button">
     <span class="cover-line" data-i18n="coverLine">You are invited</span>
     <span class="cover-name" id="coverName"></span>
@@ -102,11 +102,11 @@
     <div class="wrap">
       <h2 class="section-title rv" id="hostsTitle" data-i18n="hostsTitle">Hosted with joy by</h2>
       <ul class="host-list">
-        <li class="host rv" style="--c:#b3121d"><span class="draw host-flower" data-flower="rose"></span>
+        <li class="host rv" style="--c:#a34d5b"><img class="host-flower" src="assets/bloom-1.webp" alt="" loading="lazy" decoding="async">
           <span class="host-ar ar" lang="ar">مصطفى</span><span class="host-en" lang="en" dir="ltr"><b>Mustafa</b> Nakhuda</span></li>
-        <li class="host rv" style="--c:#2350b0"><span class="draw host-flower" data-flower="star"></span>
+        <li class="host rv" style="--c:#6b5891"><img class="host-flower" src="assets/bloom-2.webp" alt="" loading="lazy" decoding="async">
           <span class="host-ar ar" lang="ar">عباس</span><span class="host-en" lang="en" dir="ltr"><b>Abbas</b> Bhikapurwala</span></li>
-        <li class="host rv" style="--c:#2a6e30"><span class="draw host-flower" data-flower="sprig"></span>
+        <li class="host rv" style="--c:#5c6a3c"><img class="host-flower" src="assets/bloom-3.webp" alt="" loading="lazy" decoding="async">
           <span class="host-ar ar" lang="ar">حذيفة</span><span class="host-en" lang="en" dir="ltr"><b>Huzaifa</b> Rampurwala</span></li>
       </ul>
     </div>
@@ -118,6 +118,7 @@
       <p class="details-note rv" id="detailsNote"></p>
       <dl class="facts" id="facts"></dl>
       <div class="facts-actions" id="factsActions" hidden></div>
+      <p class="facts-hint" id="factsHint" role="status"></p>
     </div>
   </section>
 
@@ -125,7 +126,7 @@
     <div class="rsvp-head rv">
       <h2 class="section-title" id="rsvpTitle" data-i18n="rsvpTitle">Will you join us?</h2>
       <p id="rsvpIntro" data-i18n="rsvpIntro">A quick reply helps us prepare for everyone.</p>
-      <img class="rsvp-flower" src="assets/flower-2.webp" alt="" loading="lazy" decoding="async">
+      <img class="rsvp-flower" src="assets/bloom-1.webp" alt="" loading="lazy" decoding="async">
     </div>
     <div class="rsvp-main rv" id="rsvpMain">
       <p class="rsvp-note" id="rsvpNote" role="status"></p>
@@ -161,8 +162,8 @@
 </main>
 
 <footer class="closing" id="closing">
-  <canvas class="closing-vine" aria-hidden="true"></canvas>
-  <canvas class="closing-vine closing-vine-r" aria-hidden="true"></canvas>
+  <img class="closing-vine" src="assets/vine.webp" alt="" loading="lazy" aria-hidden="true">
+  <img class="closing-vine closing-vine-r" src="assets/vine.webp" alt="" loading="lazy" aria-hidden="true">
   <div class="closing-in">
     <p class="closing-ar ar rv" lang="ar" dir="rtl">شكراً</p>
     <p class="closing-thanks rv" data-i18n="thanks">Thank you for being part of our happiness.</p>

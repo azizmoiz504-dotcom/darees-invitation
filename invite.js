@@ -18,7 +18,7 @@
       hostsTitle: 'Hosted with joy by',
       soonTitle: 'Details coming soon', soonNote: 'We are still choosing the day and the place. They will open here on this page, so please keep your link.',
       setTitle: 'When and where', partNote: 'The rest will open here soon, so please keep your link.', fullNote: 'We can’t wait to see you.',
-      date: 'Date', time: 'Time', venue: 'Place', directions: 'Directions', calendar: 'Add to calendar', until: 'until',
+      date: 'Date', time: 'Time', venue: 'Place', directions: 'Directions', calendar: 'Add to calendar', soonCal: 'The date will be shared soon. Then this button saves it to your calendar.', soonMap: 'The place will be shared soon. Then this button opens the map.', until: 'until',
       rsvpTitle: 'Will you join us?', rsvpIntro: 'A quick reply helps us prepare for everyone.',
       needLink: 'To reply, please open the personal link that was sent to you. If you can’t find it, any of the hosts can send it again.',
       loading: 'Finding your invitation…', loadFail: 'We couldn’t load your invitation just now.', tryAgain: 'Try again',
@@ -38,7 +38,7 @@
       hostsTitle: 'يستضيفكم بكل سرور',
       soonTitle: 'التفاصيل قريباً', soonNote: 'ما زلنا نختار اليوم والمكان. ستظهر التفاصيل في هذه الصفحة، فاحتفظوا بالرابط من فضلكم.',
       setTitle: 'الموعد والمكان', partNote: 'ستظهر بقية التفاصيل هنا قريباً، فاحتفظوا بالرابط من فضلكم.', fullNote: 'نتطلع إلى لقائكم.',
-      date: 'التاريخ', time: 'الوقت', venue: 'المكان', directions: 'الاتجاهات', calendar: 'أضف إلى التقويم', until: 'حتى',
+      date: 'التاريخ', time: 'الوقت', venue: 'المكان', directions: 'الاتجاهات', calendar: 'أضف إلى التقويم', soonCal: 'سيُعلن الموعد قريباً، وعندها يحفظه هذا الزر في تقويمك.', soonMap: 'سيُعلن المكان قريباً، وعندها يفتح هذا الزر الخريطة.', until: 'حتى',
       rsvpTitle: 'هل ستشاركوننا الفرحة؟', rsvpIntro: 'ردكم يساعدنا على الاستعداد لاستقبال الجميع.',
       needLink: 'للرد على الدعوة، افتحوا الرابط الشخصي الذي أرسل إليكم. وإن لم تجدوه، يمكن لأي من المضيفين إرساله مرة أخرى.',
       loading: 'نبحث عن دعوتكم…', loadFail: 'تعذر تحميل دعوتكم الآن.', tryAgain: 'حاول مرة أخرى',
@@ -86,7 +86,7 @@
   }
   function G(x, y, r, s, inner) { return '<g transform="translate(' + x + ' ' + y + ') rotate(' + r + ') scale(' + s + ')">' + inner + '</g>'; }
   var LEAF = 'M0 0C-11-9-13-27 0-46 13-27 11-9 0 0Z', VEIN = 'M0 0C1-14 0-26 0-40M0-14l-6-6M0-14l6-6M0-24l-5-6M0-24l5-6';
-  function leaf(x, y, r, s, i, c) { return G(x, y, r, s, P(LEAF, c || '#6f9f6c', i, .85) + P(VEIN, '', i + 2)); }
+  function leaf(x, y, r, s, i, c) { return G(x, y, r, s, P(LEAF, c || '#a3ad84', i, .85) + P(VEIN, '', i + 2)); }
   function star(x, y, r, s, i, c) {
     var o = '', k; for (k = 0; k < 5; k++) o += G(0, 0, k * 72, 1, P('M0-5C-15-15-15-32 0-54 15-32 15-15 0-5Z', c, i + k) + P('M0-12C1-22 0-30 0-42M-4-18c-2-6-2-10-2-15M4-18c2-6 2-10 2-15', '', i + k + 4));
     for (k = 0; k < 5; k++) o += G(0, 0, k * 72 + 36, 1, P('M0 0V-13M-2-15a2 2 0 1 0 4 0a2 2 0 1 0-4 0', '#e7cf94', i + 10));
@@ -103,25 +103,25 @@
   function svg(vb, inner) { return '<svg viewBox="' + vb + '" aria-hidden="true">' + inner + '</svg>'; }
   function sprig(c) {
     var o = P('M58 192C74 150 92 100 146 30', '', 0), L = [[64, 176, -62, .95], [70, 160, 78, 1.05], [76, 146, -48, 1.15], [84, 127, 88, 1.15], [93, 110, -40, 1.1], [102, 93, 92, 1.05], [112, 77, -30, .95], [123, 60, 94, .85], [131, 49, -22, .75], [145, 31, 38, .8]];
-    L.forEach(function (l, k) { o += leaf(l[0], l[1], l[2], l[3], 2 + k * 2, k % 3 ? c : '#6f9f6c'); });
+    L.forEach(function (l, k) { o += leaf(l[0], l[1], l[2], l[3], 2 + k * 2, k % 3 ? c : '#a3ad84'); });
     return o;
   }
   var FLOWER = {
-    rose: function () { return svg('0 0 200 200', leaf(62, 130, -122, 1.35, 8) + leaf(80, 150, -160, 1.2, 10) + leaf(140, 128, 118, 1.35, 9) + leaf(136, 62, 52, 1.1, 11) + rose(100, 96, 0, 1.12, 0, '#c22a35', '#a81320')); },
+    rose: function () { return svg('0 0 200 200', leaf(62, 130, -122, 1.35, 8) + leaf(80, 150, -160, 1.2, 10) + leaf(140, 128, 118, 1.35, 9) + leaf(136, 62, 52, 1.1, 11) + rose(100, 96, 0, 1.12, 0, '#e39a9a', '#d07f83')); },
     star: function () {
       return svg('0 0 200 200', P('M100 190C96 150 92 130 84 92M97 160C112 140 130 134 148 128M95 146C78 142 58 142 44 150', '', 0) + leaf(98, 172, 62, 1, 6) + leaf(97, 164, -70, 1.05, 7) +
-        star(82, 70, -8, 1.1, 2, '#2f5fc4') + star(152, 122, 24, .68, 8, '#2350b0') + star(38, 150, -20, .52, 10, '#5c84d6'));
+        star(82, 70, -8, 1.1, 2, '#a48fc6') + star(152, 122, 24, .68, 8, '#8f78b5') + star(38, 150, -20, .52, 10, '#bba9d6'));
     },
-    sprig: function () { return svg('0 0 200 200', sprig('#2f7a35')); }
+    sprig: function () { return svg('0 0 200 200', sprig('#8d9a6b')); }
   };
   /* closed bud = not decided yet; open flower = known */
   function bud(c, c2, lean) {
     return svg('0 0 120 190', '<g transform="translate(' + (lean < 0 ? '120 0) scale(-1 1' : '0 0') + ')">' + P('M52 188C48 150 54 118 64 84', '', 0) + leaf(50, 158, -56, 1.05, 4) + leaf(53, 136, 62, .95, 6) +
-      G(66, 82, 10, 1.05, P('M0 0C-22-8-24-38-2-64 24-40 22-8 0 0Z', c, 6) + P('M0 0C-10-14-12-40-2-64M0 0C16-14 16-34 6-54', '', 8) + P('M0 4C-14 0-20-12-19-26-12-18-7-15-3-4-2-16 0-22 3-28 5-18 6-10 5-4 9-14 14-18 20-24 20-10 14 0 0 4Z', '#6f9f6c', 9)) + '</g>');
+      G(66, 82, 10, 1.05, P('M0 0C-22-8-24-38-2-64 24-40 22-8 0 0Z', c, 6) + P('M0 0C-10-14-12-40-2-64M0 0C16-14 16-34 6-54', '', 8) + P('M0 4C-14 0-20-12-19-26-12-18-7-15-3-4-2-16 0-22 3-28 5-18 6-10 5-4 9-14 14-18 20-24 20-10 14 0 0 4Z', '#a3ad84', 9)) + '</g>');
   }
   function open(kind) {
     var stem = P('M52 188C48 150 54 118 62 80', '', 0) + leaf(50, 158, -56, 1.05, 4) + leaf(53, 136, 62, .95, 6);
-    return svg('0 0 120 190', stem + (kind === 1 ? star(62, 62, 8, 1, 3, '#2f5fc4') : rose(62, 62, 0, .92, 3, kind ? '#f3b0a6' : '#c22a35', kind ? '#f6d9d1' : '#a81320')));
+    return svg('0 0 120 190', stem + (kind === 1 ? star(62, 62, 8, 1, 3, '#a48fc6') : rose(62, 62, 0, .92, 3, kind ? '#f3b0a6' : '#e39a9a', kind ? '#f6d9d1' : '#d07f83')));
   }
 
   /* ---------- fast stroke drawing: one canvas, only new ink is added each frame ---------- */
@@ -196,7 +196,7 @@
       if (!s || wreath.classList.contains('bloom')) return;
       clearTimeout(safety);
       setTimeout(function () { bloomWreath(); }, 1050);
-      return inkDrawing(lines, s, { vw: 1000, vh: 1000, color: '#c8962e', width: 1, time: 1700, delayOf: function (o) {
+      return inkDrawing(lines, s, { vw: 1000, vh: 1000, color: '#c39b48', width: 1, time: 1700, delayOf: function (o) {
         var p = firstPoint(o.d), a = Math.atan2(p[1] - 500, p[0] - 500), d = Math.abs(a - Math.PI * .75); if (d > Math.PI) d = Math.PI * 2 - d;
         return d / Math.PI;
       } });
@@ -224,7 +224,7 @@
     $('coverOpen').addEventListener('click', function () { music(); leave(false); });
     $('coverSkip').addEventListener('click', function () { music(); leave(true); });
     SKIPS.forEach(function (e) { addEventListener(e, onSkip, { passive: true }); });
-    all('.cover-vine').forEach(function (c) { drawVine(c, 1900); });
+    all('canvas.cover-vine').forEach(function (c) { drawVine(c, 1900); });
   } else { cover.remove(); startEmblem(); }
   /* a tap while the emblem is still drawing completes it */
   addEventListener('pointerdown', function () { if (emblemStarted) { live.forEach(function (f) { f(); }); live = []; } }, { passive: true });
@@ -278,7 +278,7 @@
     if (dm) dt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-AE-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(+dm[1], dm[2] - 1, +dm[3])));
     if (dm && e.hijri) sub = String(e.hijri);
     var tsub = tm && ampm(e.endTime) ? t('until') + ' ' + ampm(e.endTime) : '';
-    var rows = [['date', dt, sub, bud('#c22a35', '', 1), 0], ['time', tm, tsub, bud('#3f6bc9', '', -1), 1], ['venue', venue, '', bud('#f3b0a6', '', 1), 2]];
+    var rows = [['date', dt, sub, bud('#e39a9a', '', 1), 0], ['time', tm, tsub, bud('#a48fc6', '', -1), 1], ['venue', venue, '', bud('#f3b0a6', '', 1), 2]];
     var known = rows.filter(function (r) { return r[1]; }).length;
     $('detailsTitle').textContent = t(known ? 'setTitle' : 'soonTitle');
     $('detailsNote').textContent = t(known === 3 ? 'fullNote' : known ? 'partNote' : 'soonNote');
@@ -295,14 +295,20 @@
     var act = $('factsActions'); act.textContent = '';
     if (/^https?:\/\//i.test(e.mapUrl || '')) {
       var m = document.createElement('a'); m.className = 'btn btn-solid'; m.href = e.mapUrl; m.target = '_blank'; m.rel = 'noopener';
-      m.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-5-6.500-8-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 13 16 16 12 21Z"/><circle cx="12" cy="9.500" r="2.300"/></svg>'; m.append(t('directions')); act.append(m);
+      m.innerHTML = PIN; m.append(t('directions')); act.append(m);
     }
-    if (dm) {
-      var c = document.createElement('button'); c.type = 'button'; c.className = 'btn btn-line';
-      c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16v13.500H4ZM4 11h16M8.500 3.500v5M15.500 3.500v5"/></svg>'; c.append(t('calendar')); c.onclick = calendar; act.append(c);
+    if (!act.children.length) {
+      var ds = document.createElement('button'); ds.type = 'button'; ds.className = 'btn btn-line soon';
+      ds.innerHTML = PIN; ds.append(t('directions')); ds.onclick = function () { hint('soonMap'); }; act.append(ds);
     }
+    var c = document.createElement('button'); c.type = 'button'; c.className = 'btn btn-line' + (dm ? '' : ' soon');
+    c.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16v13.500H4ZM4 11h16M8.500 3.500v5M15.500 3.500v5"/></svg>'; c.append(t('calendar'));
+    c.onclick = dm ? calendar : function () { hint('soonCal'); }; act.append(c);
+    $('factsHint').textContent = '';
     act.hidden = !act.children.length;
   }
+  var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-5-6.500-8-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 13 16 16 12 21Z"/><circle cx="12" cy="9.500" r="2.300"/></svg>';
+  function hint(k) { var p = $('factsHint'); p.textContent = t(k); p.classList.remove('show'); void p.offsetWidth; p.classList.add('show'); }
   function calendar() {
     var e = cfg.event, d = e.date.split('-').map(Number), esc = function (s) { return String(s).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); };
     var z = function (x) { return x.toISOString().replace(/[-:]|\.\d+/g, ''); };
@@ -417,7 +423,7 @@
 
   /* closing vines draw when they come into view */
   var foot = $('closing'), footDone = false;
-  function footVines() { if (footDone) return; footDone = true; all('.closing-vine').forEach(function (c) { drawVine(c, 2600); }); }
+  function footVines() { if (footDone) return; footDone = true; all('canvas.closing-vine').forEach(function (c) { drawVine(c, 2600); }); }
   if (io) new IntersectionObserver(function (es, o) { if (es[0].isIntersecting) { o.disconnect(); footVines(); } }, { threshold: .15 }).observe(foot); else footVines();
 
   all('.vine img').forEach(function (i) {
