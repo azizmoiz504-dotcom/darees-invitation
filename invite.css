@@ -356,3 +356,11 @@ body [lang=en]{font-family:Poppins,system-ui,sans-serif}
 .done-flower img{width:100%;height:100%;object-fit:contain}
 .done-flower.in img{animation:pop 1.5s var(--ease) both}
 .emblem-lines{clip-path:circle(48.9%)}
+/* while the small player shows on a phone, the hero tucks up above it */
+.emblem{transition:width .7s var(--ease)}.hero-with,.hero-names,.title-ar{transition:opacity .4s}
+@media(max-width:619px){
+  html:has(.da.is-mini.is-open) .hero{justify-content:flex-start;padding-top:max(52px,6.5svh)}
+  html:has(.da.is-mini.is-open) .emblem{width:min(80vw,calc(100svh - 300px - 6.5svh - 150px))}
+  html:has(.da.is-mini.is-open) .title .title-en{font-size:clamp(3.4rem,18vw,5rem)}
+  html:has(.da.is-mini.is-open) :is(.hero-with,.hero-names,.title-ar){opacity:0}
+}
