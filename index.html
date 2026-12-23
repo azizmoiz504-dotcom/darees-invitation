@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Darees | An invitation</title>
+<meta name="description" content="You are warmly invited to a Darees, hosted with joy by Mustafa Nakhuda, Abbas Bhikapurwala and Huzaifa Rampurwala.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f3b2e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Darees | An invitation">
+<meta property="og:description" content="You are warmly invited. Hosted with joy by Mustafa, Abbas and Huzaifa.">
+<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The names of the three hosts in gold among flowers">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preload" href="assets/fonts/al-kanz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/poppins-300.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/emblem.webp" as="image">
+<script>
+/* Runs first, so nothing flashes. If the main script never starts, everything is simply shown. */
+(function (d) {
+  var c = d.classList, l;
+  c.add('js');
+  try { if (sessionStorage.getItem('darees-open')) c.add('seen'); } catch (e) {}
+  try { l = localStorage.getItem('darees-lang'); } catch (e) {}
+  if (l === 'ar') { d.lang = 'ar'; d.dir = 'rtl'; }
+  setTimeout(function () { if (!window.__dareesReady) c.remove('js'); }, 3500);
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="invite.css">
+<link rel="stylesheet" href="audio.css">
+<script src="config.js" defer></script>
+<script src="api.js" defer></script>
+<script src="audio.js" defer></script>
+<script src="invite.js" defer></script>
+</head>
+<body>
+
+<div class="cover" id="cover">
+  <div class="sheet sheet-a"><canvas class="cover-vine" aria-hidden="true"></canvas></div>
+  <div class="sheet sheet-b"><canvas class="cover-vine" aria-hidden="true"></canvas></div>
+  <button class="cover-open" id="coverOpen" type="button">
+    <span class="cover-line" data-i18n="coverLine">You are invited</span>
+    <span class="cover-name" id="coverName"></span>
+    <span class="cover-rule" aria-hidden="true"></span>
+    <span class="cover-tap" data-i18n="coverTap">Tap to open</span>
+  </button>
+  <button class="cover-skip" id="coverSkip" type="button" data-i18n="skip">Skip</button>
+</div>
+
+<button class="lang" id="lang" type="button" lang="ar">العربية</button>
+
+<main id="main">
+
+  <section class="hero" id="hero" aria-labelledby="title">
+    <div class="vine vine-l" aria-hidden="true"><img src="assets/vine.webp" alt="" decoding="async"></div>
+    <div class="vine vine-r" aria-hidden="true"><img src="assets/vine.webp" alt="" decoding="async"></div>
+    <canvas class="petals" id="petals" aria-hidden="true"></canvas>
+
+    <p class="bismillah ar" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
+
+    <div class="emblem" id="emblem" role="img" aria-label="Mustafa, Abbas, Huzaifa">
+      <canvas class="emblem-lines" aria-hidden="true"></canvas>
+      <img class="emblem-wreath" src="assets/emblem.webp" width="1000" height="1000" alt="" fetchpriority="high">
+      <div class="emblem-shine" aria-hidden="true"><i></i></div>
+    </div>
+
+    <div class="hero-text">
+      <h1 class="title" id="title">
+        <span class="title-en" lang="en">Darees</span>
+        <span class="title-rule" aria-hidden="true"></span>
+        <span class="title-ar ar" lang="ar">درس</span>
+      </h1>
+      <p class="hero-with" data-i18n="heroWith">A happy gathering with</p>
+      <p class="hero-names" data-i18n="heroNames">Mustafa, Abbas &amp; Huzaifa</p>
+      <a class="cue" href="#invitation"><span data-i18n="cue">Your invitation</span>
+        <svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2v34M5 29c4 1 6 4 7 8 1-4 3-7 7-8"/></svg></a>
+    </div>
+  </section>
+
+  <section class="invitation wrap" id="invitation" aria-labelledby="dear">
+    <div class="inv-head rv">
+      <p class="dear" id="dearWord" data-i18n="dear" hidden>Dear</p>
+      <h2 class="guest" id="dear">You are warmly invited</h2>
+    </div>
+    <div class="inv-body rv">
+      <p class="lead" data-i18n="inv1">Some days feel complete only when the people we care about are in the room.</p>
+      <p data-i18n="inv2">We are holding a Darees and would be so happy to have you with us, to sit together, share the blessings of the gathering and enjoy one another’s company.</p>
+      <div class="counts" id="counts" hidden>
+        <p class="counts-title" data-i18n="countsTitle">This invitation is for</p>
+        <div class="counts-row" id="countsRow"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hosts" aria-labelledby="hostsTitle">
+    <div class="wrap">
+      <h2 class="section-title rv" id="hostsTitle" data-i18n="hostsTitle">Hosted with joy by</h2>
+      <ul class="host-list">
+        <li class="host rv" style="--c:#b3121d"><span class="draw host-flower" data-flower="rose"></span>
+          <span class="host-ar ar" lang="ar">مصطفى</span><span class="host-en" lang="en" dir="ltr"><b>Mustafa</b> Nakhuda</span></li>
+        <li class="host rv" style="--c:#2350b0"><span class="draw host-flower" data-flower="star"></span>
+          <span class="host-ar ar" lang="ar">عباس</span><span class="host-en" lang="en" dir="ltr"><b>Abbas</b> Bhikapurwala</span></li>
+        <li class="host rv" style="--c:#2a6e30"><span class="draw host-flower" data-flower="sprig"></span>
+          <span class="host-ar ar" lang="ar">حذيفة</span><span class="host-en" lang="en" dir="ltr"><b>Huzaifa</b> Rampurwala</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="details" id="details" aria-labelledby="detailsTitle">
+    <div class="wrap">
+      <h2 class="details-title rv" id="detailsTitle">Details coming soon</h2>
+      <p class="details-note rv" id="detailsNote"></p>
+      <dl class="facts" id="facts"></dl>
+      <div class="facts-actions" id="factsActions" hidden></div>
+    </div>
+  </section>
+
+  <section class="rsvp wrap" id="rsvp" aria-labelledby="rsvpTitle">
+    <div class="rsvp-head rv">
+      <h2 class="section-title" id="rsvpTitle" data-i18n="rsvpTitle">Will you join us?</h2>
+      <p id="rsvpIntro" data-i18n="rsvpIntro">A quick reply helps us prepare for everyone.</p>
+      <img class="rsvp-flower" src="assets/flower-2.webp" alt="" loading="lazy" decoding="async">
+    </div>
+    <div class="rsvp-main rv" id="rsvpMain">
+      <p class="rsvp-note" id="rsvpNote" role="status"></p>
+      <button class="btn btn-line" id="rsvpRetry" type="button" data-i18n="tryAgain" hidden>Try again</button>
+
+      <form id="form" novalidate hidden>
+        <fieldset class="choice">
+          <legend class="sr" data-i18n="rsvpTitle">Will you join us?</legend>
+          <label><input type="radio" name="status" value="yes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5L20 6.5"/></svg><i data-i18n="yes">Yes, with joy</i></span></label>
+          <label><input type="radio" name="status" value="no"><span><i data-i18n="no">Sorry, I can’t come</i></span></label>
+        </fieldset>
+        <div class="steps" id="steps" hidden></div>
+        <div class="msg">
+          <label for="message" data-i18n="msgLabel">A message for the hosts (optional)</label>
+          <textarea id="message" dir="auto" maxlength="500" rows="3" aria-describedby="counter"></textarea>
+          <span class="counter" id="counter">0 / 500</span>
+        </div>
+        <p class="form-error" id="formError" role="alert"></p>
+        <button class="btn btn-solid" id="send" type="submit"><span>Send reply on WhatsApp</span></button>
+      </form>
+
+      <div class="done" id="done" tabindex="-1" hidden>
+        <span class="draw done-flower" id="doneFlower" aria-hidden="true"></span>
+        <h3 id="doneTitle"></h3>
+        <p id="doneText"></p>
+        <p class="done-msg" id="doneMsg" hidden></p>
+        <p class="done-press" id="donePress"></p>
+        <div class="done-actions"><button class="btn btn-solid" id="waAgain" type="button" data-i18n="again">Open WhatsApp again</button>
+        <button class="btn btn-line" id="change" type="button" data-i18n="change">Change my reply</button></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="closing" id="closing">
+  <canvas class="closing-vine" aria-hidden="true"></canvas>
+  <canvas class="closing-vine closing-vine-r" aria-hidden="true"></canvas>
+  <div class="closing-in">
+    <p class="closing-ar ar rv" lang="ar" dir="rtl">شكراً</p>
+    <p class="closing-thanks rv" data-i18n="thanks">Thank you for being part of our happiness.</p>
+    <p class="closing-love rv" data-i18n="love">With love,</p>
+    <p class="closing-names rv" data-i18n="heroNames">Mustafa, Abbas &amp; Huzaifa</p>
+  </div>
+</footer>
+</body>
+</html>
