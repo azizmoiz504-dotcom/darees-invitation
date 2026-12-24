@@ -248,7 +248,8 @@
     who.append(nm, el("p", "", g.status ? "Replied " + when(g.updatedAt) : g.sentAt ? "Invited " + when(g.sentAt) : "Not invited yet"));
     if (!host && g.group) who.append(el("p", "tag", g.group));
     var s = el("span", "status"); s.append(icon(st === "yes" ? "check" : st === "no" ? "close" : "clock"), WORD[st]);
-    top.append(who, s); li.append(top);
+    var x = el("button", "x"); x.type = "button"; x.append(icon("close")); x.setAttribute("aria-label", "Remove " + g.name); x.onclick = function () { openDelete(g); };
+    top.append(who, s, x); li.append(top);
     if (!g.host) { // added before the lists were split: one tap puts him on the right list
       var w = el("select", "whose"); w.setAttribute("aria-label", "Whose guest is " + g.name + "?");
       ["Whose guest?"].concat(HOSTS).forEach(function (n, i) { var o = el("option", "", n); o.value = i || ""; w.append(o); });
@@ -277,7 +278,9 @@
     var r = el("div", "g-row"), n = el("input"), p = el("input"), w = el("p", "why"), no = $("grid").children.length + 1;
     n.maxLength = 80; n.dir = "auto"; n.setAttribute("aria-label", "Name, row " + no); n.enterKeyHint = "next";
     p.type = "tel"; p.inputMode = "tel"; p.placeholder = "05x xxx xxxx"; p.setAttribute("aria-label", "WhatsApp number, row " + no); p.enterKeyHint = "next";
-    r.append(n, p, w); $("grid").append(r); return r;
+    var x = el("button", "x"); x.type = "button"; x.append(icon("close")); x.setAttribute("aria-label", "Remove row " + no);
+    x.onclick = function () { r.remove(); while (cells().length < 1) addRow(); $("aError").textContent = ""; tidyGrid(); };
+    r.append(n, p, w, x); $("grid").append(r); return r;
   }
   function cells() { return Array.prototype.slice.call($("grid").querySelectorAll(".g-row")).map(function (r) { return { r: r, n: r.children[0], p: r.children[1], w: r.children[2] }; }); }
   function tidyGrid() {

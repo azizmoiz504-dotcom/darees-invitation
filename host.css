@@ -100,3 +100,9 @@ select{width:100%;min-height:50px;padding:11px 14px;margin-top:5px;font:inherit;
 [hidden]{display:none!important}
 .whose{width:100%;margin:12px 0 0}
 #plus{width:100%;margin:10px 0 12px;border-style:dashed}
+.x{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;color:#8a5a5f;background:none;border:0;padding:0;cursor:pointer}
+.x svg{width:20px;height:20px}.x:active{background:#fbe6ea;color:#780324}@media(hover:hover){.x:hover{background:#fbe6ea;color:#780324}}
+.g-row,.g-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px!important}.g-row .x{width:40px;grid-column:3;grid-row:1;align-self:center}.g-row .why{grid-column:1/-1;grid-row:2}
+.guest .row .x{margin:-8px -10px -8px -4px}
+.g-row,.g-head{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) 34px!important;gap:0 6px}.g-row .x{width:34px}.g-head span{white-space:nowrap}
+@media(max-width:420px){.g-row input{padding:11px 9px;font-size:16px}.acts .btn{padding-left:10px;padding-right:10px}.guest .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 4px}.guest .row .x{grid-column:2;grid-row:1}.guest .row .status{grid-column:1/-1;grid-row:2;justify-self:start}}
