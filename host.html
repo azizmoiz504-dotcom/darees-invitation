@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; base-uri 'none'">
 <title>Guest list</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23780324'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="host.css?v=26">
+<link rel="stylesheet" href="host.css?v=27">
 </head>
 <body translate="no" class="notranslate">
 <svg class="sprite" aria-hidden="true">
@@ -53,6 +53,7 @@
         <button id="fromPhone" class="btn" type="button" hidden>Choose from my phone contacts</button>
         <div class="g-head" aria-hidden="true"><span>Name</span><span>WhatsApp number</span></div>
         <div id="grid"></div>
+        <button id="plus" class="btn" type="button"><svg aria-hidden="true"><use href="#i-plus"/></svg>Add more guests</button>
         <p id="aError" class="error" role="alert"></p>
         <button id="aSave" class="btn primary" type="submit">Add guests</button>
         <p class="aziz">Don’t want to type the names and numbers? Just give your list to <b>Aziz</b> and he will add everyone for you.</p>
@@ -115,8 +116,8 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=26"></script>
-<script src="api.js?v=26"></script>
-<script src="host.js?v=26"></script>
+<script src="config.js?v=27"></script>
+<script src="api.js?v=27"></script>
+<script src="host.js?v=27"></script>
 </body>
 </html>

@@ -337,6 +337,7 @@
     if (!r) return;
     guests = guests.concat(r.value); render(); clearGrid(); toast(list.length === 1 ? list[0].name + " added" : list.length + " guests added");
   });
+  $("plus").addEventListener("click", function () { addRow().children[0].focus(); });
   clearGrid();
   function openGuest(g) {
     editing = g; $("gName").value = g.name; $("gPhone").value = g.phone ? "+" + g.phone : ""; $("gError").textContent = "";
