@@ -277,3 +277,15 @@ html[lang=ar] .reply .btn,html[lang=ar] .choice span{font-size:1.75rem}html[lang
 .cover-name.ar,.guest.ar{font-feature-settings:'liga' 0,'dlig' 0}
 .done h3{font-size:1.8rem}
 @media(min-width:560px){.when{font-size:calc(22.4*var(--u))}}
+/* the guest's name is the main thing */
+.cover-name{font-size:clamp(2.9rem,13.5vw,4.4rem);line-height:1.12;margin-top:12px;max-width:100%}
+.cover-name.long{font-size:clamp(2.2rem,10vw,3.4rem)}
+.cover-name.ar{font-size:clamp(4.6rem,22vw,6.6rem);line-height:1.3;margin-top:0}
+.cover-name.ar.long{font-size:clamp(3rem,14vw,4.6rem)}
+.guest{font-size:clamp(2.9rem,13vw,4.2rem);line-height:1.12}
+.guest.long{font-size:clamp(2.1rem,9.5vw,3.2rem)}
+.guest.ar{font-size:clamp(4.4rem,21vw,6.2rem);line-height:1.3}
+.guest.ar.long{font-size:clamp(2.9rem,13.5vw,4.4rem)}
+.cover-tap{margin-top:20px}
+.reply{padding-bottom:0}.reply-in{padding-bottom:104px}
+.cover-open{padding-inline:0}.cover-line,.cover-tap{white-space:nowrap}.cover-name,.guest{overflow-wrap:normal}

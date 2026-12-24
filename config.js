@@ -23,8 +23,9 @@ window.DAREES = {
   },
 
   audio: {
-    file: "",    // The song, as a file in this website. Blank means no music and no music buttons
-    startAt: 0   // Skip this many seconds of silence at the beginning
+    youtubeId: "_SFJaart6Zs",  // The part after "v=" in a YouTube link
+    startAt: 8.5,              // The second where the tune begins
+    file: ""                   // Or the song as a file in this website. Then there is no video at all
   },
 
   // The WhatsApp message. {name} and {link} are filled in for each guest. \n starts a new line.

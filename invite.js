@@ -59,6 +59,14 @@
     el.lang = /[\u0600-\u06ff]/.test(name) ? 'ar' : 'en';
     el.classList.toggle('ar', el.lang === 'ar');
   }
+  /* very long names shrink until they fit */
+  function fit(el) {
+    el.style.fontSize = ''; if (!el.offsetWidth) return;
+    var s = parseFloat(getComputedStyle(el).fontSize), n = 0;
+    while (n++ < 30 && s > 20 && (el.scrollWidth > el.clientWidth + 1 || el.offsetWidth > el.parentNode.clientWidth + 1 || el.offsetHeight > innerHeight * .24)) { s *= .95; el.style.fontSize = s + 'px'; }
+  }
+  function fitAll() { if (!guest) return; fit($('dear')); if ($('coverName')) fit($('coverName')); }
+  addEventListener('resize', fitAll); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
   function clearName(el) { el.removeAttribute('lang'); el.classList.remove('ar', 'long', 'wait'); }
 
   function setLang(l) {
@@ -156,8 +164,8 @@
     clearName(h); if (cn) clearName(cn);
     $('forOne').hidden = true;
     if (guest) {
-      dw.hidden = false; putName(h, guest.name); h.classList.toggle('long', guest.name.length > 20);
-      if (cn) { putName(cn, guest.name); cn.classList.toggle('long', guest.name.length > 18); }
+      dw.hidden = false; putName(h, guest.name); h.classList.toggle('long', guest.name.length > 14);
+      if (cn) { putName(cn, guest.name); cn.classList.toggle('long', guest.name.length > 14); }
       $('forOne').hidden = false;
     } else {
       dw.hidden = true; h.textContent = t('generic');
@@ -174,7 +182,7 @@
       guest = { name: String(g.name) };
       waUrl = goodUrl(g.whatsappUrl);
       if (g.status === 'yes' || g.status === 'no') saved = { status: g.status, message: String(g.message || '') };
-      loadState = 'ready'; editing = !saved; fillForm(); renderGuest();
+      loadState = 'ready'; editing = !saved; fillForm(); renderGuest(); fitAll();
       [$('dear'), $('coverName')].forEach(function (e) { if (!e) return; e.classList.add('wait'); void e.offsetWidth; e.classList.remove('wait'); });
     }).catch(function (e) { loadState = 'error'; badLink = !!e && e.code === 'notfound'; loadMsg = e instanceof TypeError ? '' : e && e.message; renderGuest(); })
       .then(function () { clearTimeout(slow); renderRsvp(); });
