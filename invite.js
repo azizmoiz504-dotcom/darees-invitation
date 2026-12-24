@@ -221,30 +221,12 @@
       m.innerHTML = PIN; m.append(t('directions')); act.append(m);
     }
     if (/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) {
-      var c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.innerHTML = CAL; c.append(t('calendar')); c.onclick = calendar; act.append(c);
+      var c = document.createElement('a'); c.className = 'chip'; c.href = 'darees.ics'; c.innerHTML = CAL; c.append(t('calendar')); act.append(c); // a real file, so iPhones open it in Calendar
     }
     act.hidden = !act.children.length;
   }
   var PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4-5-6.500-8-6.500-11.500a6.500 6.500 0 0 1 13 0C18.500 13 16 16 12 21Z"/><circle cx="12" cy="9.500" r="2.300"/></svg>';
   var CAL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16v13.500H4ZM4 11h16M8.500 3.500v5M15.500 3.500v5"/></svg>';
-  function calendar() {
-    var e = cfg.event, d = e.date.split('-').map(Number), esc = function (s) { return String(s).replace(/[\\;,]/g, '\\$&').replace(/\r?\n/g, '\\n'); };
-    var z = function (x) { return x.toISOString().replace(/[-:]|\.\d+/g, ''); };
-    /* Dubai is UTC+4 all year */
-    var at = function (hm, add) { var p = hm.split(':').map(Number); return new Date(Date.UTC(d[0], d[1] - 1, d[2] + add, p[0] - 4, p[1])); };
-    var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Darees//Invitation//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT', 'UID:darees-' + e.date + '@invitation', 'DTSTAMP:' + z(new Date())];
-    if (ampm(e.time)) {
-      L.push('DTSTART:' + z(at(e.time, 0)));
-      if (ampm(e.endTime)) L.push('DTEND:' + z(at(e.endTime, at(e.endTime, 0) <= at(e.time, 0) ? 1 : 0)));
-    } else L.push('DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''));
-    L.push('SUMMARY:Darees ni Majlis', 'DESCRIPTION:' + esc('Hosted by ' + (cfg.hosts || []).join(', ')));
-    if (e.venue) L.push('LOCATION:' + esc(e.venue));
-    if (/^https?:/i.test(e.mapUrl || '')) L.push('URL:' + e.mapUrl);
-    L.push('END:VEVENT', 'END:VCALENDAR', '');
-    var u = URL.createObjectURL(new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' })), a = document.createElement('a');
-    a.href = u; a.download = 'darees.ics'; document.body.append(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 20000);
-  }
-
   /* ---------- reply ---------- */
   var form = $('form'), msg = $('message'), pick = { status: '' }, editing = true, busy = false, loadMsg = '', errKey = '', badLink = false;
   function fillForm() {

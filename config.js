@@ -6,12 +6,13 @@
   This file is PUBLIC. Never put guest names or phone numbers here.
 */
 window.DAREES = {
-  // The web app link from Google Apps Script (ends in /exec). See SETUP.md.
+  // The web app link from Google Apps Script (ends in /exec).
   apiUrl: "https://script.google.com/macros/s/AKfycbzngSZssNjj4nVFS6P22thEWmFAaNC4NEfMjRQi0hhHrgXptpnFShEPOlBGBWpVpJut/exec",
   // The address of this website, ending in a slash. If left blank, it is worked out for you.
-  siteUrl: "",
+  siteUrl: "https://darees-ni-majlis.vercel.app/",
 
-  hosts: ["Mustafa Nakhuda", "Abbas Bhikapurwala", "Huzaifa Rampurwala", "Hamza Maimoon", "Mustafa Kagazwala"],
+  // Keep this order. Each guest is saved under a host's place in this list.
+  hosts: ["Mustafa Nakhuda", "Abbas Bhikapurwala", "Huzaifa Rampurwala", "Hamza Maimoon", "Mustafa Kagalwala"],
 
   event: {
     date: "2027-01-16",     // Year-month-day (YYYY-MM-DD)
@@ -32,5 +33,5 @@ window.DAREES = {
     "With great happiness, we warmly invite you to our Darees ni Majlis on Saturday, 16 January 2027 at 7:15 PM.\n\n" +
     "Please open your invitation and let us know if you can join us:\n{link}\n\n" +
     "With warm regards,\n" +
-    "Mustafa Nakhuda, Abbas Bhikapurwala, Huzaifa Rampurwala, Hamza Maimoon and Mustafa Kagazwala"
+    "Mustafa Nakhuda, Abbas Bhikapurwala, Huzaifa Rampurwala, Hamza Maimoon and Mustafa Kagalwala"
 };

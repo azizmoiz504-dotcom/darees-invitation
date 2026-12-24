@@ -1,0 +1,17 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Darees//Invitation//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:darees-2027-01-16@invitation
+DTSTAMP:20261224T000000Z
+DTSTART:20270116T151500Z
+SUMMARY:Darees ni Majlis
+DESCRIPTION:Hosted by Mustafa Nakhuda\, Abbas Bhikapurwala\, Huzaifa Rampu
+ rwala\, Hamza Maimoon\, Mustafa Kagalwala
+LOCATION:Dubai Residential Oasis\, Block-3 Flat 604\, Dubai
+URL:https://www.google.com/maps/search/?api=1&query=Dubai+Residential+Oasi
+ s%2C+298+Damascus+Street%2C+Al+Qusais&query_place_id=ChIJ85yJojtcXz4RHu4g
+ K1qFvvk
+END:VEVENT
+END:VCALENDAR

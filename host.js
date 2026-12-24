@@ -249,7 +249,7 @@
   /* people see plain words; the sheet keeps {name} and {link} */
   var dirty = false, writing = false;
   function toWords(t) { return t.replace(/\{name\}/g, "[guest name]").replace(/\{link\}/g, "[their link]"); }
-  function toCode(t) { return t.replace(/\[\s*guest name\s*\]/gi, "{name}").replace(/\[\s*their link\s*\]/gi, "{link}").trim(); }
+  function toCode(t) { return t.replace(/\[\s*(?:the |his |my )?(?:guest'?s?|guest’s)?\s*name\s*\]/gi, "{name}").replace(/\[\s*(?:the |his |their |my )?(?:invitation )?link\s*\]/gi, "{link}").trim(); }
   function write(on) { writing = on; render(); if (on) { $("mText").focus(); $("mText").setSelectionRange(0, 0); $("mText").scrollTop = 0; } }
   $("mChange").addEventListener("click", function () { write(true); });
   $("mText").addEventListener("input", function () { dirty = true; $("mError").textContent = ""; });
@@ -433,6 +433,8 @@
   /* ---------- start ---------- */
   // The private host link carries the key after #k=. That part is never sent to the web server.
   function start() {
+    /* the old address sends hosts to the new one, with their private key */
+    if (location.hostname === "azizmoiz504-dotcom.github.io") { var old = ""; try { old = localStorage.getItem(STORE) || ""; } catch (_) { /* private browsing */ } location.replace(CFG.siteUrl + "host.html" + (location.hash || (old ? "#k=" + old : ""))); return; }
     var m = /^#k=([A-Za-z0-9]{12,64})(?:&h=([1-9]))?$/.exec(location.hash);
     try { key = m ? m[1] : localStorage.getItem(STORE) || ""; if (key) localStorage.setItem(STORE, key); } catch (_) { key = m ? m[1] : ""; }
     if (!key) return stop();

@@ -290,3 +290,5 @@ html[lang=ar] .reply .btn,html[lang=ar] .choice span{font-size:1.75rem}html[lang
 .reply{padding-bottom:0}.reply-in{padding-bottom:104px}
 .cover-open{padding-inline:0}.cover-line,.cover-tap{white-space:nowrap}.cover-name,.guest{overflow-wrap:normal}
 .guest.generic{font-size:clamp(1.9rem,8vw,2.6rem)}.cover-name:empty:not(.wait){min-height:0;margin:0}
+/* phone held sideways */
+@media(max-height:480px) and (orientation:landscape){.cover-title{font-size:2.5rem;line-height:1.35}.cover-rule{margin-block:4px}.cover-line{margin:0;font-size:1rem}.cover-name{font-size:1.6rem!important;margin:2px 0 6px;min-height:0}.cover-tap{margin-top:6px;padding:8px 20px}.cover-skip{bottom:auto;top:22px;left:auto;right:34px;transform:none}}
