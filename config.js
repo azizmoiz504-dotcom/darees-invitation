@@ -9,7 +9,7 @@ window.DAREES = {
   // The web app link from Google Apps Script (ends in /exec). See SETUP.md.
   apiUrl: "https://script.google.com/macros/s/AKfycbzngSZssNjj4nVFS6P22thEWmFAaNC4NEfMjRQi0hhHrgXptpnFShEPOlBGBWpVpJut/exec",
   // The address of this website, ending in a slash. If left blank, it is worked out for you.
-  siteUrl: "https://azizmoiz504-dotcom.github.io/darees-invitation/",
+  siteUrl: "",
 
   hosts: ["Mustafa Nakhuda", "Abbas Bhikapurwala", "Huzaifa Rampurwala", "Hamza Maimoon", "Mustafa Kagazwala"],
 
