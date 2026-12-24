@@ -67,7 +67,7 @@
   }
   function fitAll() { if (!guest) return; fit($('dear')); if ($('coverName')) fit($('coverName')); }
   addEventListener('resize', fitAll); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
-  function clearName(el) { el.removeAttribute('lang'); el.classList.remove('ar', 'long', 'wait'); }
+  function clearName(el) { el.removeAttribute('lang'); el.classList.remove('ar', 'long', 'wait', 'generic'); }
 
   function setLang(l) {
     lang = l; root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
@@ -168,7 +168,7 @@
       if (cn) { putName(cn, guest.name); cn.classList.toggle('long', guest.name.length > 14); }
       $('forOne').hidden = false;
     } else {
-      dw.hidden = true; h.textContent = t('generic');
+      dw.hidden = true; h.textContent = t('generic'); h.classList.add('generic');
       if (cn) cn.textContent = '';
       if (loadState === 'loading') { h.classList.add('wait'); if (cn) cn.classList.add('wait'); }
     }

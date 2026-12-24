@@ -289,3 +289,4 @@ html[lang=ar] .reply .btn,html[lang=ar] .choice span{font-size:1.75rem}html[lang
 .cover-tap{margin-top:20px}
 .reply{padding-bottom:0}.reply-in{padding-bottom:104px}
 .cover-open{padding-inline:0}.cover-line,.cover-tap{white-space:nowrap}.cover-name,.guest{overflow-wrap:normal}
+.guest.generic{font-size:clamp(1.9rem,8vw,2.6rem)}.cover-name:empty:not(.wait){min-height:0;margin:0}
