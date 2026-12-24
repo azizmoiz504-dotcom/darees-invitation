@@ -1,8 +1,7 @@
-@font-face{font-family:Poppins;font-weight:300;font-display:swap;src:url(assets/fonts/poppins-300.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(assets/fonts/poppins-400.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(assets/fonts/poppins-500.woff2) format("woff2")}
 @font-face{font-family:Poppins;font-weight:600;font-display:swap;src:url(assets/fonts/poppins-600.woff2) format("woff2")}
-:root{--paper:#fdf9f1;--card:#fffdf7;--green:#3f4d38;--gold:#c6a04f;--line:#dcc99c;--red:#a34d5b;--blush:#f1d3cb;--lapis:#6b5891;--ink:#1d3029;--soft:#55635b}
+:root{--paper:#fff8f8;--card:#fffdfd;--green:#780324;--gold:#b08a3f;--line:#e6c6bd;--red:#b0223f;--blush:#fbdfe3;--lapis:#3f7590;--ink:#241517;--soft:#6b5552}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
@@ -20,14 +19,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .error:empty,.summary:empty{display:none}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--green);font-weight:500;font-size:15px;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .15s,border-color .15s}
-.btn:hover{border-color:var(--gold);background:#f7eed8}
+.btn:hover{border-color:var(--gold);background:#fdeef0}
 .btn.primary{background:var(--green);border-color:var(--green);color:var(--paper)}
-.btn.primary:hover{background:#185340}
+.btn.primary:hover{background:#96103a}
 .btn.danger{background:var(--red);border-color:var(--red);color:#fff}
 .btn.danger:hover{background:#731425}
 .btn:disabled{opacity:.5;cursor:default}
 .btn.quiet{background:none;border-color:transparent;padding:10px 12px}
-.btn.quiet:hover{background:#f3e8cc}
+.btn.quiet:hover{background:#fbe4e8}
 
 label{display:block;font-weight:500;font-size:15px;color:var(--green)}
 input:not([type=checkbox]),select,textarea{width:100%;min-height:48px;padding:11px 14px;font-size:16px;background:#fff;border:1px solid #a8956a;border-radius:6px}
@@ -107,7 +106,7 @@ dialog .error{margin-top:14px}
 .steppers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
 .stepper>div{display:flex;margin-top:6px;border:1px solid #a8956a;border-radius:6px;background:#fff}
 .stepper button{flex:none;width:44px;height:48px;display:grid;place-items:center;border:0;background:none;color:var(--green);cursor:pointer;border-radius:6px}
-.stepper button:hover{background:#f7eed8}
+.stepper button:hover{background:#fdeef0}
 .stepper div input:not([type=checkbox]){margin:0;padding:0;border:0;text-align:center;min-width:0;font-size:18px;font-weight:500}
 .tick{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:14px;cursor:pointer}
 .tick input{width:22px;height:22px;accent-color:var(--green)}

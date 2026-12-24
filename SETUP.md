@@ -30,4 +30,4 @@ If a guest tells you their answer another way, press **Edit** and set the reply 
 
 ## Change the event details
 
-Edit `config.js`: date, time, place, map link and WhatsApp message. Notes in the file show how to write each one. Blank details show "Details coming soon". Links already sent show the new details by themselves.
+Edit `config.js`: date, time, place, map link and WhatsApp message. Notes in the file show how to write each one. Links already sent show the new details by themselves.

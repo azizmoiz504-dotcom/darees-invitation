@@ -3,132 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Darees | An invitation</title>
-<meta name="description" content="You are warmly invited to a Darees, hosted with joy by Mustafa Nakhuda, Abbas Bhikapurwala and Huzaifa Rampurwala.">
+<title>Darees | 16 January 2027</title>
+<meta name="description" content="You are invited to a Darees on Saturday, 16 January 2027, 7:15 PM, at Dubai Residential Oasis.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#3f4d38">
+<meta name="theme-color" content="#780324">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Darees | An invitation">
-<meta property="og:description" content="You are warmly invited. Hosted with joy by Mustafa, Abbas and Huzaifa.">
-<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=5">
+<meta property="og:description" content="Saturday, 16 January 2027, 7:15 PM. Tap to open your invitation.">
+<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=7">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="The names of the three hosts in gold among flowers">
+<meta property="og:image:alt" content="The Darees invitation card with a red flag and a chest of jewels">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="assets/icon.png">
-<link rel="apple-touch-icon" href="assets/icon.png">
-<link rel="preload" href="assets/fonts/al-kanz.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/poppins-300.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/emblem.webp" as="image">
+<link rel="icon" type="image/png" href="assets/icon.png?v=7">
+<link rel="apple-touch-icon" href="assets/icon.png?v=7">
+<link rel="preload" href="assets/fonts/kanz.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/flag.webp" as="image">
+<link rel="preload" href="assets/q1.webp" as="image">
 <script>
 /* Runs first, so nothing flashes. If the main script never starts, everything is simply shown. */
 (function (d) {
-  var c = d.classList, l;
-  c.add('js');
-
+  var l; d.classList.add('js');
   try { l = localStorage.getItem('darees-lang'); } catch (e) {}
   if (l === 'ar') { d.lang = 'ar'; d.dir = 'rtl'; }
-  setTimeout(function () { if (!window.__dareesReady) c.remove('js'); }, 3500);
+  setTimeout(function () { if (!window.__dareesReady) d.classList.remove('js'); }, 3500);
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="invite.css?v=5">
-<link rel="stylesheet" href="audio.css?v=5">
-<script src="config.js?v=5" defer></script>
-<script src="api.js?v=5" defer></script>
-<script src="audio.js?v=5" defer></script>
-<script src="invite.js?v=5" defer></script>
+<link rel="stylesheet" href="invite.css?v=7">
+<link rel="stylesheet" href="audio.css?v=7">
+<script src="config.js?v=7" defer></script>
+<script src="api.js?v=7" defer></script>
+<script src="audio.js?v=7" defer></script>
+<script src="invite.js?v=7" defer></script>
 </head>
 <body>
 
 <div class="cover" id="cover">
-  <div class="sheet sheet-a"><img class="cover-vine" src="assets/vine.webp" alt="" aria-hidden="true"></div>
-  <div class="sheet sheet-b"><img class="cover-vine" src="assets/vine.webp" alt="" aria-hidden="true"></div>
+  <div class="door door-a" aria-hidden="true"></div>
+  <div class="door door-b" aria-hidden="true"></div>
   <button class="cover-open" id="coverOpen" type="button">
+    <span class="cover-title" lang="ar">دريس</span>
+    <span class="cover-rule" aria-hidden="true"></span>
     <span class="cover-line" data-i18n="coverLine">You are invited</span>
     <span class="cover-name" id="coverName"></span>
-    <span class="cover-rule" aria-hidden="true"></span>
     <span class="cover-tap" data-i18n="coverTap">Tap to open</span>
   </button>
   <button class="cover-skip" id="coverSkip" type="button" data-i18n="skip">Skip</button>
 </div>
 
-<button class="lang" id="lang" type="button" lang="ar">العربية</button>
-
 <main id="main">
+  <article class="card" id="invitation" lang="ar" dir="rtl" aria-label="Darees invitation">
+    <div class="paper" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div>
+    <div class="pole" aria-hidden="true"><i class="shaft"></i><img class="p-top" src="assets/pole-top.webp" alt=""><img class="p-ring" src="assets/pole-ring.webp" alt=""><img class="p-ring p-ring2" src="assets/pole-ring.webp" alt=""><img class="p-ring p-ring3" src="assets/pole-ring.webp" alt=""><img class="p-base" src="assets/pole-base.webp" alt=""></div>
+    <div class="flag" id="flag" role="img" aria-label="يا حسين"><img src="assets/flag.webp" width="544" height="400" alt=""><canvas aria-hidden="true"></canvas></div>
 
-  <section class="hero" id="hero" aria-labelledby="title">
-    <div class="vine vine-l" aria-hidden="true"><img src="assets/vine.webp" alt="" decoding="async"></div>
-    <div class="vine vine-r" aria-hidden="true"><img src="assets/vine.webp" alt="" decoding="async"></div>
-    <canvas class="petals" id="petals" aria-hidden="true"></canvas>
-
-    <p class="bismillah ar" lang="ar" dir="rtl">بسم الله الرحمن الرحيم</p>
-
-    <div class="emblem" id="emblem" role="img" aria-label="Mustafa, Abbas, Huzaifa">
-      <canvas class="emblem-lines" aria-hidden="true"></canvas>
-      <img class="emblem-wreath" src="assets/emblem.webp" width="1000" height="1000" alt="" fetchpriority="high">
-      <div class="emblem-shine" aria-hidden="true"><i></i></div>
+    <div class="stage">
+      <div class="salut st" style="--d:.55s"><p>بعد سلام الجميل والاكرام الجزيل</p><p>الحمد لله شكراً لله</p></div>
+      <p class="say say1 st" style="--d:.8s">قال رسول الله&zwnj;<s>صلع</s> :</p>
+      <h1 class="q q1 wipe" style="--d:.95s"><img src="assets/q1.webp" width="1332" height="277" alt="ذِكْرُ الحُسَيْنِ كَتِلاوَةُ الْقُرْانْ"></h1>
+      <p class="say say2 st" style="--d:1.35s">قال داعي الاجل الفاطمي&zwnj;<s>ط ع</s> :</p>
+      <h2 class="q q2 wipe" style="--d:1.5s"><img src="assets/q2.webp" width="1348" height="295" alt="ذِكْرُ الحُسَيْنِ خَيْرُ زَادِ الذَّاكِرِيْن"></h2>
+      <div class="hoard" id="hoard" aria-hidden="true"><img class="chest" src="assets/chest.webp" alt=""><img class="jewels" src="assets/jewels.webp" alt=""><canvas></canvas><i class="glint" style="left:14%;top:57%"></i><i class="glint" style="left:73%;top:48%;--g:1.3s"></i><i class="glint" style="left:57%;top:68%;--g:2.4s"></i><i class="glint" style="left:86%;top:84%;--g:3.3s"></i></div>
+      <img class="div1 rv" src="assets/div1.webp" width="742" height="50" alt="">
+      <h2 class="q q3 wipe" style="--d:.1s"><img src="assets/q3.webp" width="1298" height="290" alt="هر مؤمن ذاكرِ حسين چھے"></h2>
     </div>
 
-    <div class="hero-text">
-      <h1 class="title" id="title">
-        <span class="title-en" lang="en">Darees</span>
-        <span class="title-rule" aria-hidden="true"></span>
-        <span class="title-ar ar" lang="ar">دريس</span>
-      </h1>
-      <p class="hero-with" data-i18n="heroWith">A happy gathering with</p>
-      <p class="hero-names" data-i18n="heroNames">Mustafa, Abbas &amp; Huzaifa</p>
-      <a class="cue" href="#invitation"><span data-i18n="cue">Your invitation</span>
-        <svg viewBox="0 0 24 40" aria-hidden="true"><path d="M12 2v34M5 29c4 1 6 4 7 8 1-4 3-7 7-8"/></svg></a>
+    <div class="words">
+<p class="rv">خدا يھ همنے امام حسين ني ذكر ني عظيم نعمت بخشي چھے.</p>
+<p class="rv">انے مولى&zwnj;<s>ط ع</s> ني رزا سي همنے قصور ني حد ما ذكر حسين ني خدمت كروو نصيب تھيو چھے.</p>
+<p class="rv gold">يھ نعمت پر شكر كرتا هوا دريس ني نية كيدي چھے،</p>
+<p class="rv">انے ايم دعاء كريئے چھے كے اولياء الله&zwnj;<s>ع م</s> نا وسيلة سي خدا تعالى همنے<br class="w"> مولى&zwnj;<s>ط ع</s> ني خدمت كروا ما هجي يارى انے توفيق اٰپے.</p>
+<p class="rv"><b>اٰپنے مع الاكرام دريس نو اذن عرض كريئے چھے،</b> اٰپ قبول كري نے هماري خوشي<br class="w"> ما شامل تھيئے ايم التماس چھے، والسلام</p>
     </div>
-  </section>
 
-  <section class="invitation wrap" id="invitation" aria-labelledby="dear">
-    <div class="inv-head rv">
-      <p class="dear" id="dearWord" data-i18n="dear" hidden>Dear</p>
-      <h2 class="guest" id="dear">You are warmly invited</h2>
-    </div>
-    <div class="inv-body rv">
-      <p class="lead" data-i18n="inv1">Some days feel complete only when the people we care about are in the room.</p>
-      <p data-i18n="inv2">We are holding a Darees and would be so happy to have you with us, to sit together, share the blessings of the gathering and enjoy one another’s company.</p>
-      <div class="counts" id="counts" hidden>
-        <p class="counts-title" data-i18n="countsTitle">This invitation is for</p>
-        <div class="counts-row" id="countsRow"></div>
+    <img class="div2 rv" src="assets/div2.webp" width="1054" height="136" alt="">
+
+    <div class="foot">
+      <div class="names rv"><p>عبد سيدنا المنعام&zwnj;<s>ط ع</s></p><ul><li>مصطفى حذيفة بهائي ناخدا،</li><li>عباس علي اصغر بهائي بهيكهاپوروالا،</li><li>حذيفة شبير بهائي رامپوروالا،</li><li>حمزة الشيخ خزيمة بهائي مئيمون،</li><li>مصطفى الشيخ مرتضى بهائي كاغذ والا</li></ul></div>
+      <div class="when rv">
+        <p lang="en" dir="ltr">Venue: Dubai Residential Oasis, <span class="nb">Block-3 Flat 604</span></p>
+        <p class="hijri">٩ مي شهر شعبان الكريم (١٠ مي رات)</p>
+        <p lang="en" dir="ltr">16<sup>th</sup> January 2027 (Saturday)</p>
+        <p lang="en" dir="ltr"><strong>Time: 7:15 PM</strong></p>
       </div>
     </div>
-  </section>
+  </article>
 
-  <section class="hosts" aria-labelledby="hostsTitle">
-    <div class="wrap">
-      <h2 class="section-title rv" id="hostsTitle" data-i18n="hostsTitle">Hosted with joy by</h2>
-      <ul class="host-list">
-        <li class="host rv" style="--c:#a34d5b"><img class="host-flower" src="assets/bloom-1.webp" alt="" loading="lazy" decoding="async">
-          <span class="host-ar ar" lang="ar">مصطفى</span><span class="host-en" lang="en" dir="ltr"><b>Mustafa</b> Nakhuda</span></li>
-        <li class="host rv" style="--c:#6b5891"><img class="host-flower" src="assets/bloom-2.webp" alt="" loading="lazy" decoding="async">
-          <span class="host-ar ar" lang="ar">عباس</span><span class="host-en" lang="en" dir="ltr"><b>Abbas</b> Bhikapurwala</span></li>
-        <li class="host rv" style="--c:#5c6a3c"><img class="host-flower" src="assets/bloom-3.webp" alt="" loading="lazy" decoding="async">
-          <span class="host-ar ar" lang="ar">حذيفة</span><span class="host-en" lang="en" dir="ltr"><b>Huzaifa</b> Rampurwala</span></li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="details" id="details" aria-labelledby="detailsTitle">
-    <div class="wrap">
-      <h2 class="details-title rv" id="detailsTitle">Details coming soon</h2>
-      <p class="details-note rv" id="detailsNote"></p>
-      <dl class="facts" id="facts"></dl>
-      <div class="facts-actions" id="factsActions" hidden></div>
-      <p class="facts-hint" id="factsHint" role="status"></p>
-    </div>
-  </section>
-
-  <section class="rsvp wrap" id="rsvp" aria-labelledby="rsvpTitle">
-    <div class="rsvp-head rv">
-      <h2 class="section-title" id="rsvpTitle" data-i18n="rsvpTitle">Will you join us?</h2>
-      <p id="rsvpIntro" data-i18n="rsvpIntro">A quick reply helps us prepare for everyone.</p>
-      <img class="rsvp-flower" src="assets/bloom-1.webp" alt="" loading="lazy" decoding="async">
-    </div>
-    <div class="rsvp-main rv" id="rsvpMain">
+  <section class="card reply" id="rsvp" aria-labelledby="rsvpTitle">
+    <div class="paper" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div>
+    <button class="lang" id="lang" type="button" lang="ar">العربية</button>
+    <div class="reply-in">
+      <p class="dear" id="dearWord" data-i18n="dear" hidden>Dear</p>
+      <h2 class="guest" id="dear">You are warmly invited</h2>
+      <div class="counts" id="counts" hidden><p data-i18n="countsTitle">This invitation is for</p><div class="counts-row" id="countsRow"></div></div>
+      <img class="reply-div" src="assets/div1.webp" width="742" height="50" alt="">
+      <h3 class="ask" id="rsvpTitle" data-i18n="rsvpTitle">Will you join us?</h3>
+      <p class="intro" id="rsvpIntro" data-i18n="rsvpIntro">A quick reply helps us prepare for everyone.</p>
       <p class="rsvp-note" id="rsvpNote" role="status"></p>
       <button class="btn btn-line" id="rsvpRetry" type="button" data-i18n="tryAgain" hidden>Try again</button>
 
@@ -149,7 +120,7 @@
       </form>
 
       <div class="done" id="done" tabindex="-1" hidden>
-        <span class="draw done-flower" id="doneFlower" aria-hidden="true"></span>
+        <img class="done-chest" id="doneChest" src="assets/chest.webp" width="647" height="607" alt="" loading="lazy">
         <h3 id="doneTitle"></h3>
         <p id="doneText"></p>
         <p class="done-msg" id="doneMsg" hidden></p>
@@ -157,19 +128,10 @@
         <div class="done-actions"><button class="btn btn-solid" id="waAgain" type="button" data-i18n="again">Open WhatsApp again</button>
         <button class="btn btn-line" id="change" type="button" data-i18n="change">Change my reply</button></div>
       </div>
+
+      <div class="actions" id="actions"></div>
     </div>
   </section>
 </main>
-
-<footer class="closing" id="closing">
-  <img class="closing-vine" src="assets/vine.webp" alt="" loading="lazy" aria-hidden="true">
-  <img class="closing-vine closing-vine-r" src="assets/vine.webp" alt="" loading="lazy" aria-hidden="true">
-  <div class="closing-in">
-    <p class="closing-ar ar rv" lang="ar" dir="rtl">شكراً</p>
-    <p class="closing-thanks rv" data-i18n="thanks">Thank you for being part of our happiness.</p>
-    <p class="closing-love rv" data-i18n="love">With love,</p>
-    <p class="closing-names rv" data-i18n="heroNames">Mustafa, Abbas &amp; Huzaifa</p>
-  </div>
-</footer>
 </body>
 </html>
