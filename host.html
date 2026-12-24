@@ -7,13 +7,12 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#fff8f8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; base-uri 'none'">
-<title>Darees guest list</title>
+<title>Guest list</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23780324'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="host.css?v=12">
+<link rel="stylesheet" href="host.css?v=15">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
-  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
@@ -28,86 +27,50 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></symbol>
 </svg>
-<noscript><p class="noscript">Please turn on JavaScript to open the guest list.</p></noscript>
+<noscript><p class="center">Please turn on JavaScript to open the guest list.</p></noscript>
 
-<main id="login" class="login" hidden>
-  <form id="loginForm" class="login-card" novalidate>
-    <h1>Darees</h1>
-    <div class="rule" aria-hidden="true"></div>
-    <p>The guest list, for hosts only.</p>
-    <label for="keyInput">Host key</label>
-    <input id="keyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="loginHint loginError">
-    <p id="loginHint" class="hint">Saved on this device until you lock the page.</p>
-    <p id="loginError" class="error" role="alert"></p>
-    <button class="btn primary wide" type="submit">Open guest list</button>
-  </form>
+<main id="nokey" class="center" hidden><h1>Guest list</h1><p>Please open the full private link that was sent to you.</p></main>
+
+<main id="app" hidden>
+  <header><h1><span lang="ar" dir="rtl">دريس ني مجلس</span> Guest list</h1></header>
+  <section class="tiles" aria-label="Replies">
+    <button id="t-yes" type="button" class="tile yes"><b id="n-yes">0</b>Coming</button>
+    <button id="t-no" type="button" class="tile no"><b id="n-no">0</b>Not coming</button>
+    <button id="t-wait" type="button" class="tile wait"><b id="n-wait">0</b>No reply yet</button>
+  </section>
+  <div id="problem" class="problem" role="alert" hidden><p></p><button class="btn" type="button">Try again</button></div>
+
+  <section class="box next" id="nextBox" hidden>
+    <a id="next" class="btn primary big"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send invitation to <bdi id="nextName"></bdi></span></a>
+    <p id="nextLeft"></p>
+  </section>
+
+  <section class="box">
+    <h2>Add guests</h2>
+    <form id="addForm" novalidate autocomplete="off">
+      <div class="g-head" aria-hidden="true"><span>Name</span><span>WhatsApp number</span></div>
+      <div id="grid"></div>
+      <p id="aError" class="error" role="alert"></p>
+      <button id="aSave" class="btn primary" type="submit">Add guests</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="list-head"><h2 id="listTitle">All guests</h2><button id="showAll" class="link" type="button" hidden>Show all</button></div>
+    <p id="loading" class="quiet" role="status">Opening the guest list&hellip;</p>
+    <p id="empty" class="quiet" hidden></p>
+    <ul id="cards"></ul>
+    <button id="csvBtn" class="link" type="button" hidden>Download the list</button>
+  </section>
 </main>
-
-<div id="app" hidden>
-  <header class="top">
-    <div class="top-in">
-      <h1>Darees <span>Guest list</span></h1>
-      <div class="top-actions">
-        <button id="refreshBtn" class="btn quiet" type="button" aria-label="Refresh"><svg><use href="#i-refresh"/></svg><span class="wide-only">Refresh</span></button>
-        <button id="lockBtn" class="btn quiet" type="button"><svg><use href="#i-lock"/></svg>Lock</button>
-      </div>
-    </div>
-  </header>
-  <p id="demoNote" class="demo" hidden>Demo only. Guests and replies stay in this browser. Connect the Google Sheet before sending invitations.</p>
-  <main class="layout">
-    <aside class="side">
-      <section class="totals" aria-label="Totals">
-        <dl class="big three">
-          <div><dt>Coming</dt><dd><b id="tYes">0</b></dd></div>
-          <div><dt>Not coming</dt><dd><b id="tNo">0</b></dd></div>
-          <div><dt>Waiting</dt><dd><b id="tWait">0</b></dd></div>
-        </dl>
-        <p class="invited"><span id="tInv">0</span> invited</p>
-      </section>
-      <div class="tools">
-        <button id="addBtn" class="btn primary" type="button"><svg><use href="#i-plus"/></svg>Add a guest</button>
-        <button id="pasteBtn" class="btn" type="button"><svg><use href="#i-list"/></svg>Paste a list</button>
-        <button id="csvBtn" class="btn" type="button"><svg><use href="#i-download"/></svg>Download list</button>
-      </div>
-      <p id="updated" class="hint updated"></p>
-    </aside>
-    <section class="main" aria-label="Guests">
-      <div class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search name or number" aria-label="Search guests" autocomplete="off"></div>
-      <div id="chips" class="chips" role="group" aria-label="Show"></div>
-      <div id="problem" class="problem" role="alert" hidden><p></p><button class="btn" type="button">Try again</button></div>
-      <div id="loading" class="state" role="status">Opening the guest list&hellip;</div>
-      <div id="empty" class="state" hidden><h2></h2><p></p></div>
-      <ul id="cards" class="cards"></ul>
-    </section>
-  </main>
-</div>
 
 <dialog id="guestDlg" aria-labelledby="guestTitle">
   <form id="guestForm" novalidate>
-    <h2 id="guestTitle">Add a guest</h2>
-    <label for="gName">Name</label>
-    <input id="gName" maxlength="80" autocomplete="off" aria-describedby="gError">
-    <label for="gPhone">WhatsApp number</label>
-    <input id="gPhone" type="tel" inputmode="tel" autocomplete="off" aria-describedby="gPhoneHint gError">
-    <p id="gPhoneHint" class="hint">UAE numbers can start with 05. For others, include the country code.</p>
-    <label id="sentWrap" class="tick" hidden><input id="gSent" type="checkbox"> Invitation sent</label>
+    <h2 id="guestTitle">Edit guest</h2>
+    <label for="gName">Name</label><input id="gName" maxlength="80" autocomplete="off" dir="auto">
+    <label for="gPhone">WhatsApp number</label><input id="gPhone" type="tel" inputmode="tel" autocomplete="off">
     <p id="gError" class="error" role="alert"></p>
-    <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button id="gSave" class="btn primary" type="submit">Add guest</button></div>
-  </form>
-</dialog>
-
-<dialog id="pasteDlg" class="large" aria-labelledby="pasteTitle">
-  <form id="pasteForm" novalidate>
-    <h2 id="pasteTitle">Paste a list</h2>
-    <label for="pasteText">One guest per line: name, phone</label>
-    <textarea id="pasteText" rows="6" spellcheck="false" autocomplete="off" aria-describedby="pasteHint"></textarea>
-    <p id="pasteHint" class="hint">Copying the name and phone columns from a spreadsheet works too.</p>
-    <p id="pasteSummary" class="summary" role="status"></p>
-    <div id="previewWrap" class="preview" tabindex="0" role="region" aria-label="Preview" hidden>
-      <table><thead><tr><th scope="col">Line</th><th scope="col">Name</th><th scope="col">Phone</th></tr></thead><tbody id="preview"></tbody></table>
-    </div>
-    <p id="pasteError" class="error" role="alert"></p>
-    <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button id="pasteSave" class="btn primary" type="submit" disabled>Add guests</button></div>
+    <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button id="gSave" class="btn primary" type="submit">Save</button></div>
   </form>
 </dialog>
 
@@ -121,8 +84,8 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=12"></script>
-<script src="api.js?v=12"></script>
-<script src="host.js?v=12"></script>
+<script src="config.js?v=15"></script>
+<script src="api.js?v=15"></script>
+<script src="host.js?v=15"></script>
 </body>
 </html>

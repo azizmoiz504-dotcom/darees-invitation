@@ -1,21 +1,12 @@
 (function () {
   "use strict";
-  var API = window.DareesAPI, CFG = window.DAREES || {}, KEY = "darees-host-key";
+  var API = window.DareesAPI, CFG = window.DAREES || {}, STORE = "darees-host-key";
   var $ = function (id) { return document.getElementById(id); };
-  var key = "", guests = [], filter = "all", loaded = false, loading = 0, version = 0, editing = null, deleting = null, rows = [], toastTimer;
-
-  var FILTERS = [
-    ["all", "All", function () { return true; }],
-    ["yes", "Coming", function (g) { return g.status === "yes"; }],
-    ["no", "Not coming", function (g) { return g.status === "no"; }],
-    ["wait", "Waiting", function (g) { return !g.status; }],
-    ["unsent", "Not sent", function (g) { return !g.sentAt; }]
-  ];
+  var key = "", guests = [], filter = "", loaded = false, loading = 0, version = 0, editing = null, deleting = null, toastTimer, fresh = {};
+  var IS = { yes: function (g) { return g.status === "yes"; }, no: function (g) { return g.status === "no"; }, wait: function (g) { return !g.status; } };
+  var WORD = { yes: "Coming", no: "Not coming", wait: "No reply yet" };
 
   /* ---------- small helpers ---------- */
-  function store(v) {
-    try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (_) { /* private browsing */ }
-  }
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -71,270 +62,164 @@
     return { guest: g, errors: errors };
   }
 
-  /* ---------- sign in ---------- */
-  function showLogin(message) {
-    key = ""; guests = []; loaded = false; version++;
-    store("");
-    document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); });
-    $("cards").replaceChildren();
-    $("app").hidden = true; $("login").hidden = false;
-    $("loginError").textContent = message || "";
-    $("keyInput").value = "";
-    $("keyInput").focus();
-  }
-  function showApp() {
-    $("login").hidden = true; $("app").hidden = false;
-    $("demoNote").hidden = !API.demo;
-  }
-  $("loginForm").addEventListener("submit", async function (e) {
-    e.preventDefault();
-    var k = $("keyInput").value.trim(), b = e.target.querySelector("button");
-    if (!k) { $("loginError").textContent = "Please enter the host key."; $("keyInput").focus(); return; }
-    b.disabled = true; b.textContent = "Opening\u2026"; $("loginError").textContent = "";
-    try {
-      guests = await API.hostList(k);
-      key = k; store(k); loaded = true;
-      $("keyInput").value = "";
-      showApp(); render(); stamp();
-    } catch (err) {
-      $("loginError").textContent = err.message;
-      $("keyInput").focus();
-    } finally { b.disabled = false; b.textContent = "Open guest list"; }
-  });
-  $("lockBtn").addEventListener("click", function () { showLogin(); });
 
-  /* ---------- load ---------- */
-  function stamp() {
-    $("updated").textContent = "Updated " + new Date().toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit", hour12: true });
+  /* ---------- load: the list refreshes by itself every 10 seconds ---------- */
+  function stop() {
+    key = ""; guests = []; version++;
+    try { localStorage.removeItem(STORE); } catch (_) { /* private browsing */ }
+    $("app").hidden = true; $("nokey").hidden = false;
   }
-  async function load(manual) {
-    if (!key || (loading && !manual)) return;
-    var v = version;
-    loading++;
-    if (manual) $("refreshBtn").classList.add("busy");
+  async function load(force) {
+    if (!key || (loading && !force)) return;
+    var v = version; loading++;
     try {
       var list = await API.hostList(key);
       if (v !== version) return; // something was saved meanwhile, so this copy is old
+      var old = {}, news = []; guests.forEach(function (g) { old[g.id] = g; });
+      if (loaded) list.forEach(function (g) { var o = old[g.id]; if (o && g.status && (o.status !== g.status || o.updatedAt !== g.updatedAt)) { news.push(g); fresh[g.id] = Date.now(); } });
       var changed = !loaded || JSON.stringify(list) !== JSON.stringify(guests);
-      guests = list; loaded = true;
-      $("problem").hidden = true;
+      guests = list; loaded = true; $("problem").hidden = true;
       if (changed) render();
-      stamp();
-      if (manual === "button") toast("Guest list is up to date");
+      if (news.length === 1) toast(news[0].name + (news[0].status === "yes" ? " is coming" : " can\u2019t come"));
+      else if (news.length) toast(news.length + " new replies");
     } catch (err) {
       if (v !== version) return;
-      if (err.code === "auth") return showLogin("That host key no longer works. Please enter the new one.");
-      $("problem").hidden = false;
-      $("problem").querySelector("p").textContent = err.message;
-      $("loading").hidden = true;
-    } finally { loading--; if (!loading) $("refreshBtn").classList.remove("busy"); }
+      if (err.code === "auth") return stop();
+      $("problem").hidden = false; $("problem").querySelector("p").textContent = err.message; $("loading").hidden = true;
+    } finally { loading--; }
   }
-  $("refreshBtn").addEventListener("click", function () { load("button"); });
-  $("problem").querySelector("button").addEventListener("click", function () { load("button"); });
+  $("problem").querySelector("button").addEventListener("click", function () { load(true); });
   setInterval(function () { if (!document.hidden) load(); }, 10000);
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
 
   /** Runs a save. Shows any problem in errBox, or as a toast. Returns the result, or null if it failed. */
   async function save(work, errBox, button) {
-    var k = key, label = button && button.textContent;
+    var label = button && button.textContent;
     if (button) { button.disabled = true; button.textContent = "Saving\u2026"; }
     if (errBox) errBox.textContent = "";
     version++;
-    try {
-      var out = await work(k);
+    try { var out = await work(key); version++; return { value: out }; }
+    catch (err) {
       version++;
-      return key === k ? { value: out } : null;
-    } catch (err) {
-      version++;
-      if (key !== k) return null;
-      if (err.code === "auth") { showLogin("That host key no longer works. Please enter the new one."); return null; }
+      if (err.code === "auth") { stop(); return null; }
       var unsure = err.code === "timeout" || err.code === "network" || err.code === "server";
       var text = unsure ? "We could not confirm that this was saved. Check the list before trying again." : err.message;
       if (errBox) errBox.textContent = text; else toast(text);
-      load(true);
-      return null;
+      load(true); return null;
     } finally { if (button) { button.disabled = false; button.textContent = label; } }
   }
   function swap(g) { guests = guests.map(function (x) { return x.id === g.id ? g : x; }); render(); }
 
+  /* ---------- WhatsApp: opens this phone's own WhatsApp with the message ready ---------- */
+  function waLink(a, g) {
+    a.href = "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(messageFor(g));
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    a.onclick = async function () { var r = await save(function (k) { return API.hostUpdate(k, g.id, { sentAt: true }); }); if (r) swap(r.value); };
+  }
+
   /* ---------- draw ---------- */
   function render() {
-    var yes = guests.filter(FILTERS[1][2]);
-    $("tInv").textContent = guests.length;
-    $("tYes").textContent = yes.length;
-    $("tNo").textContent = guests.filter(FILTERS[2][2]).length;
-    $("tWait").textContent = guests.filter(FILTERS[3][2]).length;
-    FILTERS.forEach(function (f) {
-      var c = $("chip-" + f[0]);
-      c.setAttribute("aria-pressed", String(filter === f[0]));
-      c.lastChild.textContent = guests.filter(f[2]).length;
+    ["yes", "no", "wait"].forEach(function (k) {
+      $("n-" + k).textContent = guests.filter(IS[k]).length;
+      $("t-" + k).setAttribute("aria-pressed", String(filter === k));
     });
-    $("csvBtn").disabled = !guests.length;
-    $("loading").hidden = loaded;
-
-    var q = $("search").value.trim().toLowerCase(), digits = /^[\d\s+()\-]+$/.test(q) ? q.replace(/\D/g, "").replace(/^0+/, "") : "";
-    var test = FILTERS.find(function (f) { return f[0] === filter; })[2];
-    var shown = guests.filter(function (g) {
-      return test(g) && (!q || g.name.toLowerCase().includes(q) || (digits && g.phone.includes(digits)));
-    });
-    $("empty").hidden = !loaded || shown.length > 0;
-    $("empty").querySelector("h2").textContent = guests.length ? "No guests here" : "Your guest list is empty";
-    $("empty").querySelector("p").textContent = guests.length ? "Try another search or choose All." : "Add a guest or paste a list to begin.";
-
-    // Keep keyboard focus on the same button when the cards are redrawn.
-    var a = document.activeElement, spot = a && a.closest && a.closest(".card") ? [a.closest(".card").dataset.id, a.dataset.act] : null;
-    $("cards").replaceChildren.apply($("cards"), shown.map(card));
-    if (spot) {
-      var c = Array.from($("cards").children).find(function (n) { return n.dataset.id === spot[0]; });
-      var b = c && c.querySelector('[data-act="' + spot[1] + '"]');
-      if (b) b.focus({ preventScroll: true });
-    }
+    var unsent = guests.filter(function (g) { return !g.sentAt && g.phone; }), next = unsent[0];
+    $("nextBox").hidden = !next;
+    if (next) { waLink($("next"), next); $("nextName").textContent = next.name; $("nextLeft").textContent = unsent.length === 1 ? "Last one. WhatsApp opens with the message ready, just press send." : unsent.length + " left to send. WhatsApp opens with the message ready, just press send."; }
+    var list = guests.filter(filter ? IS[filter] : function () { return true; });
+    $("listTitle").textContent = (filter ? WORD[filter] : "All guests") + " (" + list.length + ")";
+    $("showAll").hidden = !filter;
+    $("loading").hidden = loaded; $("empty").hidden = !loaded || list.length > 0;
+    $("empty").textContent = guests.length ? "Nobody here yet." : "No guests yet. Add the first one above.";
+    $("csvBtn").hidden = !guests.length;
+    var open = document.querySelector("details[open]"), openId = open && open.closest("li").dataset.id;
+    $("cards").replaceChildren.apply($("cards"), list.map(function (g) { return card(g, openId === g.id); }));
   }
-  function action(cls, act, ic, text, name, fn) {
-    var b = el("button", "btn " + cls);
-    b.type = "button"; b.dataset.act = act;
-    b.append(icon(ic), text);
-    b.setAttribute("aria-label", text + ", " + name);
-    b.addEventListener("click", fn);
-    return b;
-  }
-  function card(g) {
-    var li = el("li", "card"); li.dataset.id = g.id;
-    var top = el("div", "card-top"), who = el("div");
-    who.append(el("h3", "", g.name), el("p", "phone", g.phone ? "+" + g.phone : "No number"));
-    var st = el("span", "status " + (g.status || "wait"));
-    st.append(icon(g.status === "yes" ? "check" : g.status === "no" ? "close" : "clock"), g.status === "yes" ? "Coming" : g.status === "no" ? "Not coming" : "Waiting");
-    top.append(who, st);
-    var dl = el("dl", "facts");
-    var fact = function (k, v) { dl.append(el("dt", "", k), el("dd", "", v)); };
-    if (g.status && g.updatedAt) fact("Replied", when(g.updatedAt));
-    fact("Invitation", g.sentAt ? "Sent " + when(g.sentAt) : "Not sent");
-    li.append(top, dl);
-    if (g.message) li.append(el("p", "note", g.message));
-
-    var acts = el("div", "card-actions"), send;
-    if (g.phone) {
-      send = el("a", "btn send" + (g.sentAt ? "" : " primary"));
-      send.href = "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(messageFor(g));
-      send.target = "_blank"; send.rel = "noopener noreferrer"; send.dataset.act = "send";
-      send.append(icon("chat"), g.sentAt ? "Send again on WhatsApp" : "Send on WhatsApp");
-      send.setAttribute("aria-label", (g.sentAt ? "Send again on WhatsApp" : "Send on WhatsApp") + ", " + g.name);
-      send.addEventListener("click", async function () {
-        var r = await save(function (k) { return API.hostUpdate(k, g.id, { sentAt: true }); });
-        if (r) swap(r.value);
-      });
-    } else {
-      send = action("send", "send", "plus", "Add WhatsApp number", g.name, function () { openGuest(g); });
-    }
-    acts.append(send,
-      action("quiet", "copy", "link", "Copy link", g.name, function () { copy(linkFor(g)); }),
-      action("quiet", "edit", "edit", "Edit", g.name, function () { openGuest(g); }),
-      action("quiet del", "delete", "trash", "Delete", g.name, function () { openDelete(g); }));
-    li.append(acts);
+  function card(g, open) {
+    var st = g.status || "wait", li = el("li", "guest " + st + (Date.now() - (fresh[g.id] || 0) < 20000 ? " new" : "")); li.dataset.id = g.id;
+    var top = el("div", "row"), who = el("div", "who"), nm = el("h3", "", g.name); nm.dir = "auto";
+    who.append(nm, el("p", "", g.status ? "Replied " + when(g.updatedAt) : g.sentAt ? "Invited " + when(g.sentAt) : "Not invited yet"));
+    var s = el("span", "status"); s.append(icon(st === "yes" ? "check" : st === "no" ? "close" : "clock"), WORD[st]);
+    top.append(who, s); li.append(top);
+    if (g.message) { var m = el("p", "note", g.message); m.dir = "auto"; li.append(m); }
+    var acts = el("div", "acts"), a = el("a", "btn" + (g.sentAt ? "" : " primary"));
+    if (g.phone) { waLink(a, g); a.append(icon("chat"), g.sentAt ? "Send again" : "Send on WhatsApp"); }
+    else { a = el("button", "btn", "Add number"); a.type = "button"; a.onclick = function () { openGuest(g); }; }
+    var d = el("details"), sum = el("summary", "btn", "More"), menu = el("div", "menu"); d.open = !!open; sum.setAttribute("aria-label", "More for " + g.name);
+    [["Copy link", function () { copy(linkFor(g)); }], ["Edit", function () { openGuest(g); }], ["Delete", function () { openDelete(g); }]].forEach(function (x) { var b = el("button", "", x[0]); b.type = "button"; b.onclick = function () { d.open = false; x[1](); }; menu.append(b); });
+    d.append(sum, menu); acts.append(a, d); li.append(acts);
     return li;
   }
-  async function copy(text) {
-    var ok = false;
-    try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
-      var t = el("textarea"); t.value = text; t.className = "toast"; t.readOnly = true;
-      document.body.append(t); t.style.visibility = "visible"; t.select();
-      try { ok = document.execCommand("copy"); } catch (__) { /* not supported */ }
-      t.remove();
-    }
-    toast(ok ? "Link copied" : "Could not copy the link");
-  }
+  document.addEventListener("click", function (e) { document.querySelectorAll("details[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
+  ["yes", "no", "wait"].forEach(function (k) { $("t-" + k).onclick = function () { filter = filter === k ? "" : k; render(); }; });
+  $("showAll").onclick = function () { filter = ""; render(); };
 
-  FILTERS.forEach(function (f) {
-    var b = el("button", "chip", f[1]);
-    b.type = "button"; b.id = "chip-" + f[0];
-    b.append(el("span", "", "0"));
-    b.addEventListener("click", function () { filter = f[0]; render(); });
-    $("chips").append(b);
-  });
-  $("search").addEventListener("input", render);
-
-  /* ---------- add and edit ---------- */
-  document.querySelectorAll("[data-close]").forEach(function (b) {
-    b.addEventListener("click", function () { b.closest("dialog").close(); });
-  });
-  function openGuest(g) {
-    editing = g || null;
-    $("guestTitle").textContent = g ? "Edit guest" : "Add a guest";
-    $("gSave").textContent = g ? "Save changes" : "Add guest";
-    $("gName").value = g ? g.name : "";
-    $("gPhone").value = g && g.phone ? "+" + g.phone : "";
-    $("sentWrap").hidden = !g;
-    $("gSent").checked = !!(g && g.sentAt);
-    $("gError").textContent = "";
-    $("guestDlg").showModal();
-    $("gName").focus();
+  /* ---------- add one ---------- */
+  document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
+  /* two columns: name beside number. A new empty row appears as the last one is filled. */
+  function addRow() {
+    var r = el("div", "g-row"), n = el("input"), p = el("input"), w = el("p", "why"), no = $("grid").children.length + 1;
+    n.maxLength = 80; n.dir = "auto"; n.setAttribute("aria-label", "Name, row " + no); n.enterKeyHint = "next";
+    p.type = "tel"; p.inputMode = "tel"; p.placeholder = "05x xxx xxxx"; p.setAttribute("aria-label", "WhatsApp number, row " + no); p.enterKeyHint = "next";
+    r.append(n, p, w); $("grid").append(r); return r;
   }
-  $("addBtn").addEventListener("click", function () { openGuest(); });
-  $("guestForm").addEventListener("submit", async function (e) {
+  function cells() { return Array.prototype.slice.call($("grid").querySelectorAll(".g-row")).map(function (r) { return { r: r, n: r.children[0], p: r.children[1], w: r.children[2] }; }); }
+  function tidyGrid() {
+    var c = cells(), last = c[c.length - 1];
+    if (!last || last.n.value.trim() || last.p.value.trim()) addRow();
+    var k = cells().filter(function (x) { return x.n.value.trim() || x.p.value.trim(); }).length;
+    if (!$("aSave").disabled) $("aSave").textContent = k > 1 ? "Add " + k + " guests" : "Add guest" + (k ? "" : "s");
+  }
+  function clearGrid() { $("grid").replaceChildren(); addRow(); addRow(); addRow(); $("aSave").textContent = "Add guests"; }
+  $("grid").addEventListener("input", function (e) { var r = e.target.closest(".g-row"); r.classList.remove("bad"); r.children[2].textContent = ""; $("aError").textContent = ""; tidyGrid(); });
+  $("grid").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return; e.preventDefault(); tidyGrid();
+    var all = Array.prototype.slice.call($("grid").querySelectorAll("input")), i = all.indexOf(e.target); if (all[i + 1]) all[i + 1].focus();
+  });
+  /* columns copied from Excel or Google Sheets fall into the right boxes */
+  $("grid").addEventListener("paste", function (e) {
+    var text = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\t\n]/.test(text.trim())) return;
     e.preventDefault();
-    if ($("gSave").disabled) return;
+    var lines = text.replace(/\r/g, "").split("\n").filter(function (l) { return l.trim(); }).slice(0, 300).map(function (l) { return l.split("\t").map(function (s) { return s.trim().replace(/^"(.*)"$/, "$1"); }); });
+    if (/^(guest )?names?$/i.test(lines[0][0]) && lines.length > 1) lines.shift(); // heading row
+    var at = cells().findIndex(function (c) { return c.r.contains(e.target); }), second = e.target.type === "tel";
+    lines.forEach(function (l, i) {
+      while (cells().length <= at + i) addRow();
+      var c = cells()[at + i]; if (second) c.p.value = l[0]; else { c.n.value = l[0]; if (l.length > 1) c.p.value = l[1]; }
+    });
+    tidyGrid();
+  });
+  $("addForm").addEventListener("submit", async function (e) {
+    e.preventDefault(); if ($("aSave").disabled) return;
+    $("aError").textContent = "";
+    var seen = {}, list = [], first = null; guests.forEach(function (g) { if (g.phone) seen[g.phone] = g.name; });
+    cells().forEach(function (c) {
+      c.r.classList.remove("bad"); c.w.textContent = "";
+      if (!c.n.value.trim() && !c.p.value.trim()) return;
+      var k = check(c.n.value, c.p.value), why = k.errors.join(". ");
+      if (!why && seen[k.guest.phone]) why = "This number is already used for " + seen[k.guest.phone];
+      if (why) { c.r.classList.add("bad"); c.w.textContent = why; first = first || (/^Name/.test(why) ? c.n : c.p); return; }
+      seen[k.guest.phone] = k.guest.name; list.push(k.guest);
+    });
+    if (first) { $("aError").textContent = "Please fix the red rows. Nothing has been added yet."; first.focus(); return; }
+    if (!list.length) { $("aError").textContent = "Please write a name and a number first."; cells()[0].n.focus(); return; }
+    if (list.length > 300) { $("aError").textContent = "Please add at most 300 guests at a time."; return; }
+    var r = await save(function (k) { return API.hostAdd(k, list); }, $("aError"), $("aSave"));
+    if (!r) return;
+    guests = guests.concat(r.value); render(); clearGrid(); toast(list.length === 1 ? list[0].name + " added" : list.length + " guests added");
+  });
+  clearGrid();
+  function openGuest(g) {
+    editing = g; $("gName").value = g.name; $("gPhone").value = g.phone ? "+" + g.phone : ""; $("gError").textContent = "";
+    $("guestDlg").showModal(); $("gName").focus();
+  }
+  $("guestForm").addEventListener("submit", async function (e) {
+    e.preventDefault(); if ($("gSave").disabled) return;
     var c = check($("gName").value, $("gPhone").value), was = editing;
     if (c.errors.length) { $("gError").textContent = c.errors.join(". ") + "."; return; }
-    var patch = Object.assign({}, c.guest);
-    if (was && $("gSent").checked !== !!was.sentAt) patch.sentAt = $("gSent").checked;
-    var r = await save(function (k) { return was ? API.hostUpdate(k, was.id, patch) : API.hostAdd(k, [c.guest]); }, $("gError"), $("gSave"));
+    var r = await save(function (k) { return API.hostUpdate(k, was.id, { name: c.guest.name, phone: c.guest.phone }); }, $("gError"), $("gSave"));
     if (!r) return;
-    $("guestDlg").close();
-    if (was) swap(r.value); else { guests = guests.concat(r.value); render(); }
-    toast(was ? "Changes saved" : c.guest.name + " added");
-  });
-
-  /* ---------- paste a list ---------- */
-  function parse(text) {
-    var out = [];
-    text.split(/\r\n|\r|\n/).forEach(function (line, i) {
-      if (!line.trim()) return;
-      var p = line.split(line.includes("\t") ? "\t" : ",").map(function (s) { return s.trim().replace(/^"(.*)"$/, "$1"); });
-      if (!out.length && /^(guest )?name$/i.test(p[0])) return; // heading row
-      var at = p.findIndex(function (s, n) { return n > 0 && s.replace(/\D/g, "").length >= 7; }); // a comma inside the name is fine; extra columns are ignored
-      var c = at > 0 ? check(p.slice(0, at).filter(Boolean).join(", "), p[at]) : check(p[0], p[1]);
-      c.line = i + 1;
-      out.push(c);
-    });
-    var seen = new Set(guests.map(function (g) { return g.phone; }).filter(Boolean));
-    out.forEach(function (c) {
-      if (c.errors.length) return;
-      c.same = seen.has(c.guest.phone);
-      seen.add(c.guest.phone);
-    });
-    return out;
-  }
-  function preview() {
-    rows = parse($("pasteText").value);
-    var bad = rows.filter(function (r) { return r.errors.length; }).length, n = rows.length;
-    $("previewWrap").hidden = !n;
-    $("preview").replaceChildren.apply($("preview"), rows.map(function (r) {
-      var tr = el("tr", r.errors.length ? "bad" : ""), name = el("td", "", r.guest.name || "\u2013");
-      name.append(el("span", "small-phone", r.guest.phone));
-      if (r.errors.length) name.append(el("span", "why", r.errors.join(". ")));
-      else if (r.same) name.append(el("span", "same", "Number already used"));
-      tr.append(el("td", "", r.line), name, el("td", "", r.guest.phone || "\u2013"));
-      return tr;
-    }));
-    $("pasteSummary").textContent = !n ? "" : bad ? bad + (bad === 1 ? " line needs" : " lines need") + " fixing before you can add the list." : n + (n === 1 ? " guest" : " guests") + " ready to add.";
-    $("pasteError").textContent = n > 300 ? "Please add at most 300 guests at a time." : "";
-    $("pasteSave").disabled = !n || bad > 0 || n > 300;
-    $("pasteSave").textContent = n && !bad ? "Add " + n + (n === 1 ? " guest" : " guests") : "Add guests";
-  }
-  $("pasteText").addEventListener("input", preview);
-  $("pasteBtn").addEventListener("click", function () { $("pasteText").value = ""; preview(); $("pasteDlg").showModal(); $("pasteText").focus(); });
-  $("pasteForm").addEventListener("submit", async function (e) {
-    e.preventDefault();
-    preview();
-    if ($("pasteSave").disabled) return;
-    var list = rows.map(function (r) { return r.guest; });
-    $("pasteText").readOnly = true;
-    var r = await save(function (k) { return API.hostAdd(k, list); }, $("pasteError"), $("pasteSave"));
-    $("pasteText").readOnly = false;
-    if (!r) return;
-    $("pasteDlg").close();
-    guests = guests.concat(r.value); render();
-    toast(list.length + (list.length === 1 ? " guest added" : " guests added"));
+    $("guestDlg").close(); swap(r.value); toast("Changes saved");
   });
 
   /* ---------- delete ---------- */
@@ -356,6 +241,7 @@
     toast(g.name + " deleted");
   });
 
+
   /* ---------- download ---------- */
   $("csvBtn").addEventListener("click", function () {
     var cell = function (v) {
@@ -373,14 +259,16 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000);
   });
 
+
   /* ---------- start ---------- */
-  try { key = localStorage.getItem(KEY) || ""; } catch (_) { key = ""; }
   // The private host link carries the key after #k=. That part is never sent to the web server.
-  var linkKey = /^#k=([A-Za-z0-9]{12,64})$/.exec(location.hash);
-  if (linkKey) {
-    key = linkKey[1];
-    try { localStorage.setItem(KEY, key); } catch (_) { /* private browsing */ }
-    history.replaceState(null, "", location.pathname + location.search);
+  function start() {
+    var m = /^#k=([A-Za-z0-9]{12,64})$/.exec(location.hash);
+    try { key = m ? m[1] : localStorage.getItem(STORE) || ""; if (key) localStorage.setItem(STORE, key); } catch (_) { key = m ? m[1] : ""; }
+    if (!key) return stop();
+    if (!m) history.replaceState(null, "", "#k=" + key); // so copying the address always copies the full link
+    $("nokey").hidden = true; $("app").hidden = false; loaded = false; render(); load(true);
   }
-  if (key) { showApp(); render(); load(); } else showLogin();
+  addEventListener("hashchange", start);
+  start();
 })();
