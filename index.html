@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Darees | 16 January 2027</title>
-<meta name="description" content="You are invited to a Darees on Saturday, 16 January 2027, 7:15 PM, at Dubai Residential Oasis.">
+<title>Darees ni Majlis | 16 January 2027</title>
+<meta name="description" content="You are invited to a Darees ni Majlis on Saturday, 16 January 2027, 7:15 PM, at Dubai Residential Oasis.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#780324">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Darees | An invitation">
+<meta property="og:title" content="Darees ni Majlis | An invitation">
 <meta property="og:description" content="Saturday, 16 January 2027, 7:15 PM. Tap to open your invitation.">
-<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=10">
+<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=11">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Darees invitation card with a red flag and a chest of jewels">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="assets/icon.png?v=9">
-<link rel="apple-touch-icon" href="assets/icon.png?v=9">
+<link rel="icon" type="image/png" href="assets/icon.png?v=11">
+<link rel="apple-touch-icon" href="assets/icon.png?v=11">
 <link rel="preload" href="assets/fonts/kanz.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/flag.webp" as="image">
@@ -28,12 +28,12 @@
   setTimeout(function () { if (!window.__dareesReady) d.classList.remove('js'); }, 3500);
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="invite.css?v=9">
-<link rel="stylesheet" href="audio.css?v=9">
-<script src="config.js?v=9" defer></script>
-<script src="api.js?v=9" defer></script>
-<script src="audio.js?v=9" defer></script>
-<script src="invite.js?v=9" defer></script>
+<link rel="stylesheet" href="invite.css?v=11">
+<link rel="stylesheet" href="audio.css?v=11">
+<script src="config.js?v=11" defer></script>
+<script src="api.js?v=11" defer></script>
+<script src="audio.js?v=11" defer></script>
+<script src="invite.js?v=11" defer></script>
 </head>
 <body>
 
@@ -41,7 +41,7 @@
   <div class="door door-a" aria-hidden="true"></div>
   <div class="door door-b" aria-hidden="true"></div>
   <button class="cover-open" id="coverOpen" type="button">
-    <span class="cover-title" lang="ar">دريس</span>
+    <span class="cover-title" lang="ar">دريس ني مجلس</span>
     <span class="cover-rule" aria-hidden="true"></span>
     <span class="cover-line" data-i18n="coverLine">You are invited</span>
     <span class="cover-name" id="coverName"></span>
@@ -51,6 +51,7 @@
 </div>
 
 <main id="main">
+  <div class="page">
   <article class="card" id="invitation" lang="ar" dir="rtl" aria-label="Darees invitation">
     <div class="paper" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div>
     <div class="pole" aria-hidden="true"><i class="shaft"></i><img class="p-top" src="assets/pole-top.webp" alt=""><img class="p-ring" src="assets/pole-ring.webp" alt=""><img class="p-ring p-ring2" src="assets/pole-ring.webp" alt=""><img class="p-ring p-ring3" src="assets/pole-ring.webp" alt=""><img class="p-base" src="assets/pole-base.webp" alt=""></div>
@@ -82,19 +83,21 @@
       <div class="when rv">
         <p lang="en" dir="ltr">Venue: Dubai Residential Oasis, <span class="nb">Block-3 Flat 604</span></p>
         <p class="hijri">٩ مي شهر شعبان الكريم (١٠ مي رات)</p>
-        <p lang="en" dir="ltr">16<sup>th</sup> January 2027 (Saturday)</p>
+        <p lang="en" dir="ltr"><span class="nb">16<sup>th</sup> January 2027</span> <span class="nb">(Saturday)</span></p>
         <p lang="en" dir="ltr"><strong>Time: 7:15 PM</strong></p>
       </div>
     </div>
   </article>
 
-  <section class="card reply" id="rsvp" aria-labelledby="rsvpTitle">
-    <div class="paper" aria-hidden="true"></div><div class="frame" aria-hidden="true"></div>
+  </div>
+
+  <section class="reply" id="rsvp" aria-labelledby="rsvpTitle">
+    <div class="reply-frame" aria-hidden="true"></div>
     <div class="reply-in">
       <p class="dear" id="dearWord" data-i18n="dear" hidden>Dear</p>
       <h2 class="guest" id="dear">You are warmly invited</h2>
-      <div class="counts" id="counts" hidden><p data-i18n="countsTitle">This invitation is for</p><div class="counts-row" id="countsRow"></div></div>
-      <img class="reply-div" src="assets/div1.webp" width="742" height="50" alt="">
+      <p class="for-one" id="forOne" data-i18n="forOne" hidden>This invitation is for one person.</p>
+      <span class="reply-div" aria-hidden="true"></span>
       <h3 class="ask" id="rsvpTitle" data-i18n="rsvpTitle">Will you join us?</h3>
       <p class="intro" id="rsvpIntro" data-i18n="rsvpIntro">A quick reply helps us prepare for everyone.</p>
       <p class="rsvp-note" id="rsvpNote" role="status"></p>
@@ -106,7 +109,6 @@
           <label><input type="radio" name="status" value="yes"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5.2 5L20 6.5"/></svg><i data-i18n="yes">Yes, with joy</i></span></label>
           <label><input type="radio" name="status" value="no"><span><i data-i18n="no">Sorry, I can’t come</i></span></label>
         </fieldset>
-        <div class="steps" id="steps" hidden></div>
         <div class="msg">
           <label for="message" data-i18n="msgLabel">A message for the hosts (optional)</label>
           <textarea id="message" dir="auto" maxlength="500" rows="3" aria-describedby="counter"></textarea>

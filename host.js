@@ -35,12 +35,6 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { $("toast").classList.remove("show"); }, 3500);
   }
-  function people(men, women) {
-    var out = [];
-    if (men) out.push(men + (men === 1 ? " man" : " men"));
-    if (women) out.push(women + (women === 1 ? " woman" : " women"));
-    return out.join(", ") || "No one";
-  }
   function when(iso) {
     var d = new Date(iso);
     return isNaN(d) ? "" : d.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true });
@@ -66,19 +60,14 @@
     if (d[0] === "0") return { error: "Add the country code to the phone number" };
     return { phone: d };
   }
-  function check(name, phone, men, women) {
-    var g = { name: String(name || "").trim().replace(/\s+/g, " "), phone: String(phone || "").trim(), men: String(men || "").trim() || "0", women: String(women || "").trim() || "0" };
+  /* every invitation is for one man */
+  function check(name, phone) {
+    var g = { name: String(name || "").trim().replace(/\s+/g, " "), phone: String(phone || "").trim(), men: 1, women: 0 };
     var errors = [];
     if (!g.name) errors.push("Name is missing");
     if (g.name.length > 80) errors.push("Name is too long");
     var p = normalisePhone(g.phone);
     if (p.error) errors.push(g.phone ? p.error : "Phone number is missing"); else g.phone = p.phone;
-    if (!/^\d+$/.test(g.men) || !/^\d+$/.test(g.women)) errors.push("Men and women must be whole numbers");
-    else {
-      g.men = +g.men; g.women = +g.women;
-      if (g.men > 50 || g.women > 50) errors.push("At most 50 men and 50 women");
-      else if (g.men + g.women < 1) errors.push("Invite at least one person");
-    }
     return { guest: g, errors: errors };
   }
 
@@ -170,12 +159,8 @@
 
   /* ---------- draw ---------- */
   function render() {
-    var sum = function (f) { return guests.reduce(function (n, g) { return n + f(g); }, 0); };
     var yes = guests.filter(FILTERS[1][2]);
-    $("tMen").textContent = yes.reduce(function (n, g) { return n + g.menComing; }, 0);
-    $("tWomen").textContent = yes.reduce(function (n, g) { return n + g.womenComing; }, 0);
-    $("tMenInv").textContent = sum(function (g) { return g.men; });
-    $("tWomenInv").textContent = sum(function (g) { return g.women; });
+    $("tInv").textContent = guests.length;
     $("tYes").textContent = yes.length;
     $("tNo").textContent = guests.filter(FILTERS[2][2]).length;
     $("tWait").textContent = guests.filter(FILTERS[3][2]).length;
@@ -222,8 +207,6 @@
     top.append(who, st);
     var dl = el("dl", "facts");
     var fact = function (k, v) { dl.append(el("dt", "", k), el("dd", "", v)); };
-    fact("Invited", people(g.men, g.women));
-    if (g.status === "yes") fact("Coming", people(g.menComing, g.womenComing));
     if (g.status && g.updatedAt) fact("Replied", when(g.updatedAt));
     fact("Invitation", g.sentAt ? "Sent " + when(g.sentAt) : "Not sent");
     li.append(top, dl);
@@ -274,20 +257,12 @@
   document.querySelectorAll("[data-close]").forEach(function (b) {
     b.addEventListener("click", function () { b.closest("dialog").close(); });
   });
-  document.querySelectorAll("[data-step]").forEach(function (b) {
-    b.addEventListener("click", function () {
-      var i = b.parentElement.querySelector("input");
-      i.value = Math.min(50, Math.max(0, (parseInt(i.value, 10) || 0) + Number(b.dataset.step)));
-    });
-  });
   function openGuest(g) {
     editing = g || null;
     $("guestTitle").textContent = g ? "Edit guest" : "Add a guest";
     $("gSave").textContent = g ? "Save changes" : "Add guest";
     $("gName").value = g ? g.name : "";
     $("gPhone").value = g && g.phone ? "+" + g.phone : "";
-    $("gMen").value = g ? g.men : 1;
-    $("gWomen").value = g ? g.women : 1;
     $("sentWrap").hidden = !g;
     $("gSent").checked = !!(g && g.sentAt);
     $("gError").textContent = "";
@@ -298,7 +273,7 @@
   $("guestForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     if ($("gSave").disabled) return;
-    var c = check($("gName").value, $("gPhone").value, $("gMen").value, $("gWomen").value), was = editing;
+    var c = check($("gName").value, $("gPhone").value), was = editing;
     if (c.errors.length) { $("gError").textContent = c.errors.join(". ") + "."; return; }
     var patch = Object.assign({}, c.guest);
     if (was && $("gSent").checked !== !!was.sentAt) patch.sentAt = $("gSent").checked;
@@ -316,9 +291,8 @@
       if (!line.trim()) return;
       var p = line.split(line.includes("\t") ? "\t" : ",").map(function (s) { return s.trim().replace(/^"(.*)"$/, "$1"); });
       if (!out.length && /^(guest )?name$/i.test(p[0])) return; // heading row
-      while (p.length > 4 && !p[p.length - 1]) p.pop();
-      if (p.length > 4) p = [p.slice(0, -3).join(", ")].concat(p.slice(-3)); // a comma inside the name
-      var c = check(p[0], p[1], p[2], p[3]);
+      var at = p.findIndex(function (s, n) { return n > 0 && s.replace(/\D/g, "").length >= 7; }); // a comma inside the name is fine; extra columns are ignored
+      var c = at > 0 ? check(p.slice(0, at).filter(Boolean).join(", "), p[at]) : check(p[0], p[1]);
       c.line = i + 1;
       out.push(c);
     });
@@ -339,7 +313,7 @@
       name.append(el("span", "small-phone", r.guest.phone));
       if (r.errors.length) name.append(el("span", "why", r.errors.join(". ")));
       else if (r.same) name.append(el("span", "same", "Number already used"));
-      tr.append(el("td", "", r.line), name, el("td", "", r.guest.phone || "\u2013"), el("td", "", r.guest.men), el("td", "", r.guest.women));
+      tr.append(el("td", "", r.line), name, el("td", "", r.guest.phone || "\u2013"));
       return tr;
     }));
     $("pasteSummary").textContent = !n ? "" : bad ? bad + (bad === 1 ? " line needs" : " lines need") + " fixing before you can add the list." : n + (n === 1 ? " guest" : " guests") + " ready to add.";
@@ -389,9 +363,9 @@
       if (/^\s*[=+\-@]/.test(v)) v = "'" + v; // never runs as a formula in Excel
       return '"' + v.replace(/"/g, '""') + '"';
     };
-    var lines = [["Name", "Phone", "Men invited", "Women invited", "Reply", "Men coming", "Women coming", "Message", "Replied at", "Sent at", "Link"]];
+    var lines = [["Name", "Phone", "Reply", "Message", "Replied at", "Sent at", "Link"]];
     guests.forEach(function (g) {
-      lines.push([g.name, g.phone, g.men, g.women, g.status === "yes" ? "Coming" : g.status === "no" ? "Not coming" : "Waiting", g.menComing, g.womenComing, g.message, when(g.updatedAt), when(g.sentAt), linkFor(g)]);
+      lines.push([g.name, g.phone, g.status === "yes" ? "Coming" : g.status === "no" ? "Not coming" : "Waiting", g.message, when(g.updatedAt), when(g.sentAt), linkFor(g)]);
     });
     var blob = new Blob(["\ufeff" + lines.map(function (l) { return l.map(cell).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
     var a = el("a"); a.href = URL.createObjectURL(blob); a.download = "darees-guests.csv";

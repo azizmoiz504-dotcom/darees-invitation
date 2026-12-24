@@ -9,7 +9,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; base-uri 'none'">
 <title>Darees guest list</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23780324'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="host.css?v=9">
+<link rel="stylesheet" href="host.css?v=11">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -57,15 +57,12 @@
   <main class="layout">
     <aside class="side">
       <section class="totals" aria-label="Totals">
-        <dl class="big">
-          <div><dt>Men coming</dt><dd><b id="tMen">0</b> <span>of <i id="tMenInv">0</i> invited</span></dd></div>
-          <div><dt>Women coming</dt><dd><b id="tWomen">0</b> <span>of <i id="tWomenInv">0</i> invited</span></dd></div>
+        <dl class="big three">
+          <div><dt>Coming</dt><dd><b id="tYes">0</b></dd></div>
+          <div><dt>Not coming</dt><dd><b id="tNo">0</b></dd></div>
+          <div><dt>Waiting</dt><dd><b id="tWait">0</b></dd></div>
         </dl>
-        <dl class="small">
-          <div><dt>Replied yes</dt><dd id="tYes">0</dd></div>
-          <div><dt>Replied no</dt><dd id="tNo">0</dd></div>
-          <div><dt>Waiting</dt><dd id="tWait">0</dd></div>
-        </dl>
+        <p class="invited"><span id="tInv">0</span> invited</p>
       </section>
       <div class="tools">
         <button id="addBtn" class="btn primary" type="button"><svg><use href="#i-plus"/></svg>Add a guest</button>
@@ -93,10 +90,6 @@
     <label for="gPhone">WhatsApp number</label>
     <input id="gPhone" type="tel" inputmode="tel" autocomplete="off" aria-describedby="gPhoneHint gError">
     <p id="gPhoneHint" class="hint">UAE numbers can start with 05. For others, include the country code.</p>
-    <div class="steppers">
-      <div class="stepper" role="group" aria-labelledby="lMen"><label id="lMen" for="gMen">Men invited</label><div><button type="button" data-step="-1" aria-label="Fewer men"><svg><use href="#i-minus"/></svg></button><input id="gMen" inputmode="numeric" maxlength="2"><button type="button" data-step="1" aria-label="More men"><svg><use href="#i-plus"/></svg></button></div></div>
-      <div class="stepper" role="group" aria-labelledby="lWomen"><label id="lWomen" for="gWomen">Women invited</label><div><button type="button" data-step="-1" aria-label="Fewer women"><svg><use href="#i-minus"/></svg></button><input id="gWomen" inputmode="numeric" maxlength="2"><button type="button" data-step="1" aria-label="More women"><svg><use href="#i-plus"/></svg></button></div></div>
-    </div>
     <label id="sentWrap" class="tick" hidden><input id="gSent" type="checkbox"> Invitation sent</label>
     <p id="gError" class="error" role="alert"></p>
     <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button id="gSave" class="btn primary" type="submit">Add guest</button></div>
@@ -106,12 +99,12 @@
 <dialog id="pasteDlg" class="large" aria-labelledby="pasteTitle">
   <form id="pasteForm" novalidate>
     <h2 id="pasteTitle">Paste a list</h2>
-    <label for="pasteText">One guest per line: name, phone, men, women</label>
+    <label for="pasteText">One guest per line: name, phone</label>
     <textarea id="pasteText" rows="6" spellcheck="false" autocomplete="off" aria-describedby="pasteHint"></textarea>
-    <p id="pasteHint" class="hint">Copying four columns from a spreadsheet works too.</p>
+    <p id="pasteHint" class="hint">Copying the name and phone columns from a spreadsheet works too.</p>
     <p id="pasteSummary" class="summary" role="status"></p>
     <div id="previewWrap" class="preview" tabindex="0" role="region" aria-label="Preview" hidden>
-      <table><thead><tr><th scope="col">Line</th><th scope="col">Name</th><th scope="col">Phone</th><th scope="col">Men</th><th scope="col">Women</th></tr></thead><tbody id="preview"></tbody></table>
+      <table><thead><tr><th scope="col">Line</th><th scope="col">Name</th><th scope="col">Phone</th></tr></thead><tbody id="preview"></tbody></table>
     </div>
     <p id="pasteError" class="error" role="alert"></p>
     <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button id="pasteSave" class="btn primary" type="submit" disabled>Add guests</button></div>
@@ -128,8 +121,8 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=9"></script>
-<script src="api.js?v=9"></script>
-<script src="host.js?v=9"></script>
+<script src="config.js?v=11"></script>
+<script src="api.js?v=11"></script>
+<script src="host.js?v=11"></script>
 </body>
 </html>

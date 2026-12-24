@@ -30,7 +30,7 @@ window.DAREES = {
   // The WhatsApp message. {name} and {link} are filled in for each guest. \n starts a new line.
   whatsappMessage:
     "Salaam {name},\n\n" +
-    "With great happiness, we warmly invite you to our Darees on Saturday, 16 January 2027 at 7:15 PM.\n\n" +
+    "With great happiness, we warmly invite you to our Darees ni Majlis on Saturday, 16 January 2027 at 7:15 PM.\n\n" +
     "Please open your invitation and let us know if you can join us:\n{link}\n\n" +
     "With warm regards,\n" +
     "Mustafa Nakhuda, Abbas Bhikapurwala, Huzaifa Rampurwala, Hamza Maimoon and Mustafa Kagazwala"

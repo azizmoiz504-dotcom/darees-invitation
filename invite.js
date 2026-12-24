@@ -11,14 +11,14 @@
   var T = {
     en: {
       coverLine: 'You are invited', coverTap: 'Tap to open', skip: 'Skip', dear: 'Dear', generic: 'You are warmly invited',
-      countsTitle: 'This invitation is for', man: 'man', men: 'men', woman: 'woman', women: 'women',
+      forOne: 'This invitation is for one person.',
       directions: 'Directions', calendar: 'Add to calendar', rsvpTitle: 'Will you join us?', rsvpIntro: 'A quick reply helps us prepare for everyone.',
       needLink: 'To reply, please open the personal link that was sent to you. If you can’t find it, any of the hosts can send it again.',
       loading: 'Finding your invitation…', loadFail: 'We couldn’t load your invitation just now.', tryAgain: 'Try again',
-      yes: 'Yes, with joy', no: 'Sorry, I can’t come', menComing: 'Men', womenComing: 'Women', upTo: 'up to {n}', less: 'Fewer', more: 'More',
+      yes: 'Yes, with joy', no: 'Sorry, I can’t come', 
       msgLabel: 'A message for the hosts (optional)', send: 'Send my reply', sending: 'Sending…', again: 'Open WhatsApp again',
-      pick: 'Please choose yes or no first.', atLeast: 'Please add at least one person who is coming.', fail: 'Your reply didn’t go through. Please try again.',
-      doneYes: 'So glad you’re coming', doneYesText: 'Coming: {c}.', doneNo: 'You’ll be missed', doneNoText: 'Thank you for letting us know.', press: 'Press send in WhatsApp to deliver your reply.',
+      pick: 'Please choose yes or no first.', fail: 'Your reply didn’t go through. Please try again.',
+      doneYes: 'So glad you’re coming', doneYesText: 'We can’t wait to see you.', doneNo: 'You’ll be missed', doneNoText: 'Thank you for letting us know.', press: 'Press send in WhatsApp to deliver your reply.',
       and: ' and ', change: 'Change my reply',
       }
   };
@@ -136,33 +136,26 @@
   function renderGuest() {
     var h = $('dear'), dw = $('dearWord'), cn = $('coverName');
     clearName(h); if (cn) clearName(cn);
-    $('counts').hidden = true;
+    $('forOne').hidden = true;
     if (guest) {
       dw.hidden = false; putName(h, guest.name); h.classList.toggle('long', guest.name.length > 20);
       if (cn) { putName(cn, guest.name); cn.classList.toggle('long', guest.name.length > 18); }
-      var row = $('countsRow'); row.textContent = '';
-      [['men', 'man'], ['women', 'woman']].forEach(function (k) {
-        var n = guest[k[0]]; if (!n) return;
-        var d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
-        d.className = 'count'; b.textContent = n; s.textContent = t(n === 1 ? k[1] : k[0]); d.append(b, s); row.append(d);
-      });
-      $('counts').hidden = !row.children.length;
+      $('forOne').hidden = false;
     } else {
       dw.hidden = true; h.textContent = t('generic');
       if (cn) cn.textContent = '';
       if (loadState === 'loading') { h.classList.add('wait'); if (cn) cn.classList.add('wait'); }
     }
   }
-  function num(v) { v = Math.floor(+v); return v > 0 ? v : 0; }
   function load() {
     if (!gid) { loadState = 'none'; renderGuest(); renderRsvp(); return; }
     loadState = 'loading'; renderGuest(); renderRsvp();
     var slow = setTimeout(function () { $('dear').classList.remove('wait'); }, 2500);
     Promise.resolve().then(function () { return window.DareesAPI.getGuest(gid); }).then(function (g) {
       if (!g || !g.name) throw new Error(T.en.needLink);
-      guest = { name: String(g.name), men: num(g.men), women: num(g.women) };
+      guest = { name: String(g.name) };
       waUrl = goodUrl(g.whatsappUrl);
-      if (g.status === 'yes' || g.status === 'no') saved = { status: g.status, men: Math.min(num(g.menComing), guest.men), women: Math.min(num(g.womenComing), guest.women), message: String(g.message || '') };
+      if (g.status === 'yes' || g.status === 'no') saved = { status: g.status, message: String(g.message || '') };
       loadState = 'ready'; editing = !saved; fillForm(); renderGuest();
       [$('dear'), $('coverName')].forEach(function (e) { if (!e) return; e.classList.add('wait'); void e.offsetWidth; e.classList.remove('wait'); });
     }).catch(function (e) { loadState = 'error'; badLink = !!e && e.code === 'notfound'; loadMsg = e instanceof TypeError ? '' : e && e.message; renderGuest(); })
@@ -198,7 +191,7 @@
       L.push('DTSTART:' + z(at(e.time, 0)));
       if (ampm(e.endTime)) L.push('DTEND:' + z(at(e.endTime, at(e.endTime, 0) <= at(e.time, 0) ? 1 : 0)));
     } else L.push('DTSTART;VALUE=DATE:' + e.date.replace(/-/g, ''));
-    L.push('SUMMARY:Darees', 'DESCRIPTION:' + esc('Hosted by ' + (cfg.hosts || []).join(', ')));
+    L.push('SUMMARY:Darees ni Majlis', 'DESCRIPTION:' + esc('Hosted by ' + (cfg.hosts || []).join(', ')));
     if (e.venue) L.push('LOCATION:' + esc(e.venue));
     if (/^https?:/i.test(e.mapUrl || '')) L.push('URL:' + e.mapUrl);
     L.push('END:VEVENT', 'END:VCALENDAR', '');
@@ -207,71 +200,44 @@
   }
 
   /* ---------- reply ---------- */
-  var form = $('form'), msg = $('message'), pick = { status: '', men: 0, women: 0 }, editing = true, busy = false, loadMsg = '', errKey = '', badLink = false;
+  var form = $('form'), msg = $('message'), pick = { status: '' }, editing = true, busy = false, loadMsg = '', errKey = '', badLink = false;
   function fillForm() {
-    pick = saved ? { status: saved.status, men: saved.men, women: saved.women } : { status: '', men: guest.men, women: guest.women };
-    if (pick.status === 'no') { pick.men = guest.men; pick.women = guest.women; }
+    pick = { status: saved ? saved.status : '' };
     msg.value = saved ? saved.message : '';
     all('[name=status]', form).forEach(function (r) { r.checked = r.value === pick.status; });
-  }
-  function people(p) {
-    var o = [];
-    if (lang === 'ar') { if (p.men) o.push(t('menComing') + ': ' + p.men); if (p.women) o.push(t('womenComing') + ': ' + p.women); }
-    else { if (p.men) o.push(p.men + ' ' + t(p.men === 1 ? 'man' : 'men')); if (p.women) o.push(p.women + ' ' + t(p.women === 1 ? 'woman' : 'women')); }
-    return o.join(t('and'));
   }
   function renderRsvp() {
     var ready = loadState === 'ready';
     $('rsvpNote').textContent = loadState === 'none' ? t('needLink') : loadState === 'loading' ? t('loading') : loadState === 'error' ? (lang === 'en' && loadMsg || t(badLink ? 'needLink' : 'loadFail')) : '';
     $('rsvpRetry').hidden = loadState !== 'error' || badLink;
-    $('rsvpIntro').hidden = loadState === 'none';
+    $('rsvpIntro').hidden = loadState === 'none' || (ready && !editing); $('rsvpTitle').hidden = ready && !editing;
     form.hidden = !(ready && editing); $('done').hidden = !(ready && !editing);
     if (!ready) return;
-    steps(); count(); setError(errKey);
+    count(); setError(errKey);
     form.querySelector('#send span').textContent = t(busy ? 'sending' : 'send');
     if (!editing) {
       var y = saved.status === 'yes';
       $('doneTitle').textContent = t(y ? 'doneYes' : 'doneNo');
-      $('doneText').textContent = t(y ? 'doneYesText' : 'doneNoText').replace('{c}', people(saved));
+      $('doneText').textContent = t(y ? 'doneYesText' : 'doneNoText');
       $('donePress').textContent = t('press'); $('donePress').hidden = $('waAgain').hidden = !waUrl;
       $('doneChest').hidden = !y;
       $('doneMsg').textContent = saved.message; $('doneMsg').hidden = !saved.message; $('doneMsg').dir = 'auto';
     }
   }
-  function steps() {
-    var box = $('steps'); box.hidden = pick.status !== 'yes'; box.textContent = '';
-    [['men', 'menComing'], ['women', 'womenComing']].forEach(function (k) {
-      var max = guest[k[0]]; if (!max) return;
-      var row = document.createElement('div'), lab = document.createElement('span'), sm = document.createElement('small'), st = document.createElement('div'), out = document.createElement('output');
-      row.className = 'step'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', t(k[1]));
-      lab.className = 'step-label'; lab.textContent = t(k[1]); sm.textContent = t('upTo').replace('{n}', max); lab.append(sm);
-      st.className = 'stepper'; out.textContent = pick[k[0]];
-      var mk = function (by) {
-        var b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t(k[1]) + ': ' + t(by < 0 ? 'less' : 'more'));
-        b.innerHTML = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 9h14' + (by > 0 ? 'M9 2v14' : '') + '"/></svg>';
-        b.onclick = function () { var v = pick[k[0]] + by; if (v < 0 || v > max || busy) return; pick[k[0]] = v; out.textContent = v; ends(); setError(''); };
-        return b;
-      };
-      var a = mk(-1), z = mk(1);
-      function ends() { a.setAttribute('aria-disabled', pick[k[0]] <= 0); z.setAttribute('aria-disabled', pick[k[0]] >= max); }
-      ends(); st.append(a, out, z); row.append(lab, st); box.append(row);
-    });
-  }
   function count() { $('counter').textContent = msg.value.length + ' / 500'; }
   function setError(k) { errKey = k; $('formError').textContent = k ? (T.en[k] ? t(k) : k) : ''; }
   msg.addEventListener('input', count);
-  form.addEventListener('change', function (e) { if (e.target.name === 'status') { pick.status = e.target.value; setError(''); steps(); } });
+  form.addEventListener('change', function (e) { if (e.target.name === 'status') { pick.status = e.target.value; setError(''); } });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); if (busy) return;
     if (!pick.status) return setError('pick');
     var yes = pick.status === 'yes';
-    if (yes && !(pick.men + pick.women)) return setError('atLeast');
-    var r = { status: pick.status, men: yes ? pick.men : 0, women: yes ? pick.women : 0, message: msg.value.trim().slice(0, 500) };
+    var r = { status: pick.status, men: yes ? 1 : 0, women: 0, message: msg.value.trim().slice(0, 500) };
     busy = true; setError(''); $('send').setAttribute('aria-busy', 'true'); renderRsvp();
     Promise.resolve().then(function () { return window.DareesAPI.reply(gid, r); }).then(function (g) {
       waUrl = goodUrl(g && g.whatsappUrl); if (waUrl) openWa();
       saved = r; editing = false; busy = false; renderRsvp();
-var f = $('doneChest'); f.hidden = r.status !== 'yes'; f.classList.remove('in'); void f.offsetWidth; f.classList.add('in');
+      var f = $('doneChest'); f.hidden = r.status !== 'yes'; f.classList.remove('in'); void f.offsetWidth; f.classList.add('in');
       $('done').focus({ preventScroll: true });
       var b = $('done').getBoundingClientRect(); if (b.top < 20 || b.top > innerHeight * .6) scrollTo({ top: scrollY + b.top - innerHeight * .16, behavior: calm ? 'auto' : 'smooth' });
     }).catch(function (x) { busy = false; errKey = lang === 'en' && x && x.message && !(x instanceof TypeError) ? x.message : 'fail'; renderRsvp(); })
