@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; base-uri 'none'">
 <title>Guest list</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23780324'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="host.css?v=23">
+<link rel="stylesheet" href="host.css?v=24">
 </head>
 <body translate="no" class="notranslate">
 <svg class="sprite" aria-hidden="true">
@@ -34,6 +34,8 @@
 
 <main id="app" hidden>
   <header><h1><span lang="ar" dir="rtl">دريس ني مجلس</span> Guest list</h1></header>
+  <nav id="tabs" aria-label="Hosts"></nav>
+  <p id="start" class="hint-box">Tap your name to add your guests and send your invitations.</p>
   <section class="tiles" aria-label="Replies">
     <button id="t-yes" type="button" class="tile yes"><b id="n-yes">0</b>Coming</button>
     <button id="t-no" type="button" class="tile no"><b id="n-no">0</b>Not coming</button>
@@ -41,27 +43,49 @@
   </section>
   <div id="problem" class="problem" role="alert" hidden><p></p><button class="btn" type="button">Try again</button></div>
 
-  <section class="box next" id="nextBox" hidden>
-    <a id="next" class="btn primary big"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send invitation to <bdi id="nextName"></bdi></span></a>
-    <p id="nextLeft"></p>
-  </section>
+  <div id="mine" hidden>
+    <section class="box">
+      <h2><i>1</i>Add your guests</h2>
+      <form id="addForm" novalidate autocomplete="off">
+        <label for="aGroup">Group (optional)</label>
+        <input id="aGroup" maxlength="40" autocomplete="off" placeholder="For example Classmates, Family" dir="auto">
+        <div id="groupPick" class="pick" role="group" aria-label="Use a group you already made"></div>
+        <div class="g-head" aria-hidden="true"><span>Name</span><span>WhatsApp number</span></div>
+        <div id="grid"></div>
+        <p id="aError" class="error" role="alert"></p>
+        <button id="aSave" class="btn primary" type="submit">Add guests</button>
+        <p class="aziz">Don’t want to type the names and numbers? Just give your list to <b>Aziz</b> and he will add everyone for you.</p>
+      </form>
+    </section>
 
-  <section class="box">
-    <h2>Add guests</h2>
-    <form id="addForm" novalidate autocomplete="off">
-      <div class="g-head" aria-hidden="true"><span>Name</span><span>WhatsApp number</span></div>
-      <div id="grid"></div>
-      <p id="aError" class="error" role="alert"></p>
-      <button id="aSave" class="btn primary" type="submit">Add guests</button>
-      <p class="aziz">Don’t want to type the names and numbers? Just give your list to <b>Aziz</b> and he will add everyone for you.</p>
-    </form>
-  </section>
+    <section class="box">
+      <h2><i>2</i>Write your message</h2>
+      <form id="msgForm">
+        <label for="mText" class="sr">Your WhatsApp message</label>
+        <textarea id="mText" rows="8" maxlength="1400" dir="auto"></textarea>
+        <p class="hint">Keep <b>{name}</b> and <b>{link}</b>. They turn into each guest’s own name and own invitation link.</p>
+        <p id="mError" class="error" role="alert"></p>
+        <div class="two"><button id="mSave" class="btn primary" type="submit" disabled>Saved</button><button id="mReset" class="btn" type="button">Start again</button></div>
+      </form>
+    </section>
+
+    <section class="box" id="sendBox">
+      <h2><i>3</i>Send on WhatsApp</h2>
+      <div id="sendPick" class="pick" role="group" aria-label="Who to send to"></div>
+      <div class="bar"><b id="barFill"></b></div>
+      <p id="sendState" class="hint"></p>
+      <a id="next" class="btn primary big"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send to <bdi id="nextName"></bdi></span></a>
+      <button id="undo" class="link" type="button" hidden></button>
+      <p id="sendHow" class="hint">It opens your own WhatsApp with the message ready. Press send there, come back here, and the next person is waiting.</p>
+    </section>
+  </div>
 
   <section>
     <div class="list-head"><h2 id="listTitle">All guests</h2><button id="showAll" class="link" type="button" hidden>Show all</button></div>
+    <div id="listPick" class="pick" role="group" aria-label="Show a group"></div>
     <p id="loading" class="quiet" role="status">Opening the guest list&hellip;</p>
     <p id="empty" class="quiet" hidden></p>
-    <ul id="cards"></ul>
+    <div id="cards"></div>
     <button id="csvBtn" class="link" type="button" hidden>Download the list</button>
   </section>
 </main>
@@ -71,6 +95,8 @@
     <h2 id="guestTitle">Edit guest</h2>
     <label for="gName">Name</label><input id="gName" maxlength="80" autocomplete="off" dir="auto">
     <label for="gPhone">WhatsApp number</label><input id="gPhone" type="tel" inputmode="tel" autocomplete="off">
+    <label for="gHost">Host</label><select id="gHost"></select>
+    <label for="gGroup">Group (optional)</label><input id="gGroup" maxlength="40" autocomplete="off" dir="auto" list="groups"><datalist id="groups"></datalist>
     <p id="gError" class="error" role="alert"></p>
     <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button id="gSave" class="btn primary" type="submit">Save</button></div>
   </form>
@@ -86,8 +112,8 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=23"></script>
-<script src="api.js?v=23"></script>
-<script src="host.js?v=23"></script>
+<script src="config.js?v=24"></script>
+<script src="api.js?v=24"></script>
+<script src="host.js?v=24"></script>
 </body>
 </html>

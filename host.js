@@ -3,6 +3,7 @@
   var API = window.DareesAPI, CFG = window.DAREES || {}, STORE = "darees-host-key";
   var $ = function (id) { return document.getElementById(id); };
   var key = "", guests = [], filter = "", loaded = false, loading = 0, version = 0, editing = null, deleting = null, toastTimer, fresh = {};
+  var HOSTS = CFG.hosts || [], host = "", group = "", messages = {}, lastSent = null, HOSTKEY = "darees-host-me";
   var IS = { yes: function (g) { return g.status === "yes"; }, no: function (g) { return g.status === "no"; }, wait: function (g) { return !g.status; } };
   var WORD = { yes: "Coming", no: "Not coming", wait: "No reply yet" };
 
@@ -35,10 +36,32 @@
     return base.replace(/[?#].*$/, "") + "?g=" + encodeURIComponent(g.id);
   }
   function messageFor(g) {
-    return String(CFG.whatsappMessage || "Salaam {name},\n\n{link}").replace(/\{(name|link)\}/g, function (_, k) {
+    return templateFor(g.host).replace(/\{(name|link)\}/g, function (_, k) {
       return k === "name" ? g.name : linkFor(g);
     });
   }
+  function templateFor(h) {
+    var t = String(messages[h] || CFG.whatsappMessage || "Salaam {name},\n\n{link}");
+    return t.indexOf("{link}") < 0 ? t.trim() + "\n\n{link}" : t; // the link can never be forgotten
+  }
+  /* "Mustafa N." and "Mustafa K." when two hosts share a first name */
+  function shortName(h) {
+    var full = HOSTS[h - 1]; if (!full) return "No host yet";
+    var p = full.split(" "), twin = HOSTS.filter(function (x) { return x.split(" ")[0] === p[0]; }).length > 1;
+    return twin && p[1] ? p[0] + " " + p[1][0] + "." : p[0];
+  }
+  function mine() { return host ? guests.filter(function (g) { return g.host === host; }) : guests; }
+  function groupsOf(list) {
+    var seen = {}, out = [];
+    list.forEach(function (g) { if (g.group && !seen[g.group.toLowerCase()]) { seen[g.group.toLowerCase()] = 1; out.push(g.group); } });
+    return out.sort(function (a, b) { return a.localeCompare(b); });
+  }
+  /* "classmates" and "Classmates" stay one group */
+  function tidyGroup(v, h) {
+    v = String(v || "").trim().replace(/\s+/g, " ");
+    return groupsOf(guests.filter(function (g) { return g.host === h; })).find(function (x) { return x.toLowerCase() === v.toLowerCase(); }) || v;
+  }
+  function inGroup(g) { return !group || (group === "-" ? !g.group : g.group.toLowerCase() === group.toLowerCase()); }
   function normalisePhone(raw) {
     var s = String(raw || "").trim();
     if (/[^\d\s+().\-\u00a0\u200e\u202a\u202c]/.test(s)) return { error: "Phone number has letters or symbols" };
@@ -73,12 +96,12 @@
     if (!key || (loading && !force)) return;
     var v = version; loading++;
     try {
-      var list = await API.hostList(key);
+      var got = await API.hostAll(key), list = got.guests.map(function (g) { g.host = g.host || ""; g.group = g.group || ""; return g; });
       if (v !== version) return; // something was saved meanwhile, so this copy is old
       var old = {}, news = []; guests.forEach(function (g) { old[g.id] = g; });
       if (loaded) list.forEach(function (g) { var o = old[g.id]; if (o && g.status && (o.status !== g.status || o.updatedAt !== g.updatedAt)) { news.push(g); fresh[g.id] = Date.now(); } });
-      var changed = !loaded || JSON.stringify(list) !== JSON.stringify(guests);
-      guests = list; loaded = true; $("problem").hidden = true;
+      var changed = !loaded || JSON.stringify([list, got.messages]) !== JSON.stringify([guests, messages]);
+      guests = list; messages = got.messages; loaded = true; $("problem").hidden = true;
       if (changed) render();
       if (news.length === 1) toast(news[0].name + (news[0].status === "yes" ? " is coming" : " can\u2019t come"));
       else if (news.length) toast(news.length + " new replies");
@@ -111,34 +134,107 @@
   function swap(g) { guests = guests.map(function (x) { return x.id === g.id ? g : x; }); render(); }
 
   /* ---------- WhatsApp: opens this phone's own WhatsApp with the message ready ---------- */
-  function waLink(a, g) {
+  function waLink(a, g, run) {
     a.href = "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(messageFor(g));
     a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.onclick = async function () { var r = await save(function (k) { return API.hostUpdate(k, g.id, { sentAt: true }); }); if (r) swap(r.value); };
+    a.onclick = async function (e) {
+      if (dirty && g.host === host) { e.preventDefault(); $("mError").textContent = "Save your message first, then send."; $("mText").focus(); return; }
+      if (run) lastSent = g.id;
+      /* move to the next person at once; WhatsApp is already opening */
+      var was = g.sentAt; g.sentAt = new Date().toISOString(); setTimeout(render, 0);
+      var r = await save(function (k) { return API.hostUpdate(k, g.id, { sentAt: true }); }); if (r) swap(r.value); else { g.sentAt = was; render(); }
+    };
   }
 
   /* ---------- draw ---------- */
-  function render() {
-    ["yes", "no", "wait"].forEach(function (k) {
-      $("n-" + k).textContent = guests.filter(IS[k]).length;
-      $("t-" + k).setAttribute("aria-pressed", String(filter === k));
+  function pickRow(box, names, value, set, all, count) {
+    box.replaceChildren(); box.hidden = !names.length; if (!names.length) return;
+    [["", all]].concat(names.map(function (n) { return [n, n === "-" ? "No group" : n]; })).forEach(function (x) {
+      if (x[1] == null) return;
+      var b = el("button", "chip"), t = el("bdi", "", x[1]); b.type = "button"; b.append(t); if (count) b.append(el("span", "", count(x[0])));
+      b.setAttribute("aria-pressed", String(value.toLowerCase() === x[0].toLowerCase())); b.onclick = function () { set(x[0]); }; box.append(b);
     });
-    var unsent = guests.filter(function (g) { return !g.sentAt && g.phone; }), next = unsent[0];
-    $("nextBox").hidden = !next;
-    if (next) { waLink($("next"), next); $("nextName").textContent = next.name; $("nextLeft").textContent = unsent.length === 1 ? "Last one. WhatsApp opens with the message ready, just press send." : unsent.length + " left to send. WhatsApp opens with the message ready, just press send."; }
-    var list = guests.filter(filter ? IS[filter] : function () { return true; });
-    $("listTitle").textContent = (filter ? WORD[filter] : "All guests") + " (" + list.length + ")";
-    $("showAll").hidden = !filter;
-    $("loading").hidden = loaded; $("empty").hidden = !loaded || list.length > 0;
-    $("empty").textContent = guests.length ? "Nobody here yet." : "No guests yet. Add the first one above.";
-    $("csvBtn").hidden = !guests.length;
-    var open = document.querySelector("details[open]"), openId = open && open.closest("li").dataset.id;
-    $("cards").replaceChildren.apply($("cards"), list.map(function (g) { return card(g, openId === g.id); }));
   }
+  function render() {
+    var own = mine(), gs = groupsOf(own), none = own.some(function (g) { return !g.group; }), names = gs.concat(gs.length && none ? ["-"] : []);
+    if (group && names.map(function (n) { return n.toLowerCase(); }).indexOf(group.toLowerCase()) < 0) group = "";
+    var setGroup = function (n) { group = n; render(); };
+    var many = function (n) { return own.filter(function (g) { return !n || (n === "-" ? !g.group : g.group.toLowerCase() === n.toLowerCase()); }).length; };
+
+    /* hosts */
+    var tabs = [["", "Everyone"]].concat(HOSTS.map(function (_, i) { return [String(i + 1), shortName(i + 1)]; }));
+    $("tabs").replaceChildren.apply($("tabs"), tabs.map(function (t) {
+      var b = el("button", "tab", t[1]), n = t[0] ? guests.filter(function (g) { return g.host === t[0]; }).length : guests.length;
+      b.type = "button"; b.append(el("small", "", n + (n === 1 ? " guest" : " guests"))); b.setAttribute("aria-pressed", String(host === t[0])); if (t[0]) b.title = HOSTS[t[0] - 1];
+      b.onclick = function () { choose(t[0]); }; return b;
+    }));
+    $("start").hidden = !!host; $("mine").hidden = !host;
+
+    ["yes", "no", "wait"].forEach(function (k) { $("n-" + k).textContent = own.filter(IS[k]).length; $("t-" + k).setAttribute("aria-pressed", String(filter === k)); });
+
+    if (host) {
+      /* 1: groups to reuse */
+      pickRow($("groupPick"), gs, $("aGroup").value.trim(), function (n) { $("aGroup").value = n; render(); }, null);
+      /* 2: message */
+      if (!dirty) { $("mText").value = templateFor(host); msgState(); }
+      /* 3: send */
+      pickRow($("sendPick"), names, group, setGroup, "All my guests", many);
+      var set = own.filter(inGroup).filter(function (g) { return g.phone; }), left = set.filter(function (g) { return !g.sentAt; }), done = set.length - left.length, next = left[0];
+      $("barFill").style.width = (set.length ? done / set.length * 100 : 0) + "%";
+      $("sendState").textContent = !set.length ? "Add your guests first." : left.length ? done + " of " + set.length + " sent" : "All " + set.length + " sent. Well done!";
+      $("next").hidden = !next; $("sendHow").hidden = !next;
+      if (next) { waLink($("next"), next, true); $("nextName").textContent = next.name; }
+      var u = lastSent && guests.find(function (g) { return g.id === lastSent && g.sentAt && g.host === host; });
+      $("undo").hidden = !u; if (u) $("undo").textContent = "I didn\u2019t send it to " + u.name;
+    }
+
+    /* list */
+    var list = own.filter(inGroup).filter(filter ? IS[filter] : function () { return true; });
+    $("listTitle").textContent = (host ? "My guests" : "All guests") + (filter ? ": " + WORD[filter].toLowerCase() : "") + " (" + list.length + ")";
+    $("showAll").hidden = !filter && !group;
+    pickRow($("listPick"), host ? names : [], group, setGroup, "All", many);
+    $("loading").hidden = loaded; $("empty").hidden = !loaded || list.length > 0;
+    $("empty").textContent = own.length ? "Nobody here yet." : host ? "No guests yet. Add your first one above." : "No guests yet.";
+    $("csvBtn").hidden = !own.length;
+    var open = document.querySelector("#cards details[open]"), openId = open && open.closest("li").dataset.id;
+    var parts = host ? names.map(function (n) { return [n === "-" ? "No group" : n, list.filter(function (g) { return n === "-" ? !g.group : g.group.toLowerCase() === n.toLowerCase(); })]; })
+      : tabs.slice(1).concat([["", "No host yet"]]).map(function (t) { return [t[0] ? HOSTS[t[0] - 1] : t[1], list.filter(function (g) { return g.host === t[0]; })]; });
+    if (host && !names.length) parts = [["", list]];
+    $("cards").replaceChildren.apply($("cards"), parts.filter(function (p) { return p[1].length; }).map(function (p) {
+      var s = el("div", "part"), ul = el("ul"); if (p[0]) { var h = el("h3", "part-title"); h.append(el("bdi", "", p[0]), el("span", "", p[1].length)); s.append(h); }
+      ul.append.apply(ul, p[1].map(function (g) { return card(g, openId === g.id); })); s.append(ul); return s;
+    }));
+  }
+  function choose(h) {
+    if (dirty && !confirm("Your message is not saved yet. Leave it?")) return;
+    dirty = false; host = h; group = ""; filter = ""; lastSent = null; $("aGroup").value = "";
+    try { localStorage.setItem(HOSTKEY, h); } catch (_) { /* private browsing */ }
+    history.replaceState(null, "", "#k=" + key + (h ? "&h=" + h : "")); // each host can keep a link to their own page
+    render();
+  }
+
+  /* ---------- each host's own message ---------- */
+  var dirty = false;
+  function msgState() {
+    $("mSave").disabled = !dirty; $("mSave").textContent = dirty ? "Save message" : "Saved"; $("mReset").hidden = !messages[host] && !dirty;
+  }
+  $("mText").addEventListener("input", function () { dirty = $("mText").value !== templateFor(host); $("mError").textContent = ""; msgState(); });
+  $("mReset").addEventListener("click", function () { $("mText").value = CFG.whatsappMessage; dirty = $("mText").value !== templateFor(host); msgState(); });
+  async function saveMessage() {
+    if (!$("mText").value.trim()) { $("mError").textContent = "Please write a message first."; return false; }
+    var h = host, r = await save(function (k) { return API.hostMessage(k, h, $("mText").value.trim()); }, $("mError"), $("mSave"));
+    if (!r) return false;
+    messages = r.value; dirty = false; render(); toast("Message saved"); return true;
+  }
+  $("msgForm").addEventListener("submit", function (e) { e.preventDefault(); if (dirty) saveMessage(); });
+  $("undo").addEventListener("click", async function () {
+    var id = lastSent, r = await save(function (k) { return API.hostUpdate(k, id, { sentAt: false }); }); if (r) { lastSent = null; swap(r.value); }
+  });
   function card(g, open) {
     var st = g.status || "wait", li = el("li", "guest " + st + (Date.now() - (fresh[g.id] || 0) < 20000 ? " new" : "")); li.dataset.id = g.id;
     var top = el("div", "row"), who = el("div", "who"), nm = el("h3", "", g.name); nm.dir = "auto";
     who.append(nm, el("p", "", g.status ? "Replied " + when(g.updatedAt) : g.sentAt ? "Invited " + when(g.sentAt) : "Not invited yet"));
+    if (!host && g.group) who.append(el("p", "tag", g.group));
     var s = el("span", "status"); s.append(icon(st === "yes" ? "check" : st === "no" ? "close" : "clock"), WORD[st]);
     top.append(who, s); li.append(top);
     if (g.message) { var m = el("p", "note", g.message); m.dir = "auto"; li.append(m); }
@@ -152,7 +248,8 @@
   }
   document.addEventListener("click", function (e) { document.querySelectorAll("details[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
   ["yes", "no", "wait"].forEach(function (k) { $("t-" + k).onclick = function () { filter = filter === k ? "" : k; render(); }; });
-  $("showAll").onclick = function () { filter = ""; render(); };
+  $("showAll").onclick = function () { filter = ""; group = ""; render(); };
+  $("aGroup").addEventListener("input", render);
 
   /* ---------- add one ---------- */
   document.querySelectorAll("[data-close]").forEach(function (b) { b.addEventListener("click", function () { b.closest("dialog").close(); }); });
@@ -192,7 +289,7 @@
   $("addForm").addEventListener("submit", async function (e) {
     e.preventDefault(); if ($("aSave").disabled) return;
     $("aError").textContent = "";
-    var seen = {}, list = [], first = null; guests.forEach(function (g) { if (g.phone) seen[g.phone] = g.name; });
+    var seen = {}, list = [], first = null; guests.forEach(function (g) { if (g.phone) seen[g.phone] = g.name + (g.host && g.host !== host ? ", on " + shortName(g.host) + "\u2019s list" : ""); });
     cells().forEach(function (c) {
       c.r.classList.remove("bad"); c.w.textContent = "";
       if (!c.n.value.trim() && !c.p.value.trim()) return;
@@ -204,6 +301,7 @@
     if (first) { $("aError").textContent = "Please fix the red rows. Nothing has been added yet."; first.focus(); return; }
     if (!list.length) { $("aError").textContent = "Please write a name and a number first."; cells()[0].n.focus(); return; }
     if (list.length > 300) { $("aError").textContent = "Please add at most 300 guests at a time."; return; }
+    var gr = tidyGroup($("aGroup").value, host), h = host; list.forEach(function (g) { g.host = h; g.group = gr; });
     var r = await save(function (k) { return API.hostAdd(k, list); }, $("aError"), $("aSave"));
     if (!r) return;
     guests = guests.concat(r.value); render(); clearGrid(); toast(list.length === 1 ? list[0].name + " added" : list.length + " guests added");
@@ -211,13 +309,15 @@
   clearGrid();
   function openGuest(g) {
     editing = g; $("gName").value = g.name; $("gPhone").value = g.phone ? "+" + g.phone : ""; $("gError").textContent = "";
+    $("gHost").replaceChildren.apply($("gHost"), HOSTS.map(function (n, i) { var o = el("option", "", n); o.value = i + 1; return o; })); $("gHost").value = g.host || "1"; $("gGroup").value = g.group;
+    $("groups").replaceChildren.apply($("groups"), groupsOf(guests).map(function (n) { var o = el("option"); o.value = n; return o; }));
     $("guestDlg").showModal(); $("gName").focus();
   }
   $("guestForm").addEventListener("submit", async function (e) {
     e.preventDefault(); if ($("gSave").disabled) return;
     var c = check($("gName").value, $("gPhone").value), was = editing;
     if (c.errors.length) { $("gError").textContent = c.errors.join(". ") + "."; return; }
-    var r = await save(function (k) { return API.hostUpdate(k, was.id, { name: c.guest.name, phone: c.guest.phone }); }, $("gError"), $("gSave"));
+    var r = await save(function (k) { return API.hostUpdate(k, was.id, { name: c.guest.name, phone: c.guest.phone, host: $("gHost").value, group: tidyGroup($("gGroup").value, $("gHost").value) }); }, $("gError"), $("gSave"));
     if (!r) return;
     $("guestDlg").close(); swap(r.value); toast("Changes saved");
   });
@@ -249,9 +349,9 @@
       if (/^\s*[=+\-@]/.test(v)) v = "'" + v; // never runs as a formula in Excel
       return '"' + v.replace(/"/g, '""') + '"';
     };
-    var lines = [["Name", "Phone", "Reply", "Message", "Replied at", "Sent at", "Link"]];
-    guests.forEach(function (g) {
-      lines.push([g.name, g.phone, g.status === "yes" ? "Coming" : g.status === "no" ? "Not coming" : "Waiting", g.message, when(g.updatedAt), when(g.sentAt), linkFor(g)]);
+    var lines = [["Host", "Group", "Name", "Phone", "Reply", "Message", "Replied at", "Sent at", "Link"]];
+    mine().forEach(function (g) {
+      lines.push([HOSTS[g.host - 1] || "", g.group, g.name, g.phone, g.status === "yes" ? "Coming" : g.status === "no" ? "Not coming" : "Waiting", g.message, when(g.updatedAt), when(g.sentAt), linkFor(g)]);
     });
     var blob = new Blob(["\ufeff" + lines.map(function (l) { return l.map(cell).join(","); }).join("\r\n")], { type: "text/csv;charset=utf-8" });
     var a = el("a"); a.href = URL.createObjectURL(blob); a.download = "darees-guests.csv";
@@ -263,10 +363,12 @@
   /* ---------- start ---------- */
   // The private host link carries the key after #k=. That part is never sent to the web server.
   function start() {
-    var m = /^#k=([A-Za-z0-9]{12,64})$/.exec(location.hash);
+    var m = /^#k=([A-Za-z0-9]{12,64})(?:&h=([1-9]))?$/.exec(location.hash);
     try { key = m ? m[1] : localStorage.getItem(STORE) || ""; if (key) localStorage.setItem(STORE, key); } catch (_) { key = m ? m[1] : ""; }
     if (!key) return stop();
-    if (!m) history.replaceState(null, "", "#k=" + key); // so copying the address always copies the full link
+    var h = m && m[2]; try { if (!h) h = localStorage.getItem(HOSTKEY); } catch (_) { /* private browsing */ }
+    host = HOSTS[h - 1] ? String(h) : "";
+    if (!m) history.replaceState(null, "", "#k=" + key + (host ? "&h=" + host : "")); // so copying the address always copies the full link
     $("nokey").hidden = true; $("app").hidden = false; loaded = false; render(); load(true);
   }
   addEventListener("hashchange", start);

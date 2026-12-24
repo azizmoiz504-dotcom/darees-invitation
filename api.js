@@ -52,6 +52,8 @@
       return (await post({ action: "reply", id: id, status: r.status, men: r.men, women: r.women, message: r.message })).guest;
     },
     async hostList(key) { return (await post({ action: "hostList", key: key })).guests; },
+    async hostAll(key) { var r = await post({ action: "hostList", key: key }); return { guests: r.guests, messages: r.messages || {} }; },
+    async hostMessage(key, host, text) { return (await post({ action: "hostMessage", key: key, host: host, text: text })).messages; },
     async hostAdd(key, guests) { return (await post({ action: "hostAdd", key: key, guests: guests })).guests; },
     async hostUpdate(key, id, patch) { return (await post({ action: "hostUpdate", key: key, id: id, patch: patch })).guest; },
     async hostDelete(key, id) { await post({ action: "hostDelete", key: key, id: id }); return true; }
@@ -119,13 +121,15 @@
       return pub(g);
     },
     async hostList(key) { auth(key); return read(); },
+    async hostAll(key) { auth(key); return { guests: read(), messages: {} }; },
+    async hostMessage(key, host, text) { auth(key); var m = {}; m[host] = text; return m; },
     async hostAdd(key, guests) {
       auth(key);
       if (!Array.isArray(guests) || !guests.length) throw fail("There are no guests to add.", "invalid");
       if (guests.length > MAX_ADD) throw fail("Please add at most 300 guests at a time.", "invalid");
       var rows = read();
       var added = guests.map(function (g) {
-        return Object.assign({ id: newId() }, details(g), { status: "", menComing: 0, womenComing: 0, message: "", updatedAt: "", sentAt: "" });
+        return Object.assign({ id: newId() }, details(g), { status: "", menComing: 0, womenComing: 0, message: "", updatedAt: "", sentAt: "", host: g.host || "", group: g.group || "" });
       });
       write(rows.concat(added));
       return added;
@@ -139,6 +143,7 @@
         g.menComing = Math.min(g.menComing, g.men); g.womenComing = Math.min(g.womenComing, g.women);
         if (g.status === "yes" && g.menComing + g.womenComing < 1) g.status = "";
       }
+      if ("host" in patch) g.host = patch.host; if ("group" in patch) g.group = patch.group;
       if ("sentAt" in patch) g.sentAt = patch.sentAt ? new Date().toISOString() : "";
       write(rows);
       return g;
