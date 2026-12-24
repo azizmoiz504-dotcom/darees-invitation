@@ -1,10 +1,10 @@
 @font-face{font-family:Kanz;font-display:swap;size-adjust:155%;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F;src:url(assets/fonts/kanz.woff2) format("woff2")}
-@font-face{font-family:Poppins;font-weight:400;font-display:swap;src:url(assets/fonts/poppins-400.woff2) format("woff2")}
-@font-face{font-family:Poppins;font-weight:500;font-display:swap;src:url(assets/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:GSans;font-weight:400;font-display:swap;src:url(assets/fonts/gsans-400.woff2) format("woff2")}
+@font-face{font-family:GSans;font-weight:500;font-display:swap;src:url(assets/fonts/gsans-500.woff2) format("woff2")}
 :root{--green:#780324;--red:#a5243d;--ink:#241517;--soft:#6b5552;--line:#ead3cc;--gold:#b08a3f;--lapis:#3f7590;--yes:#1d6b45}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fdf6f5;color:var(--ink);font:400 17px/1.5 Poppins,Kanz,system-ui,sans-serif;min-height:100vh}
+body{margin:0;background:#fdf6f5;color:var(--ink);font:400 17px/1.5 GSans,Kanz,system-ui,sans-serif;min-height:100vh}
 h1,h2,h3,p,ul{margin:0;padding:0;font-weight:500}p{font-weight:400}ul{list-style:none}
 svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .sprite{position:absolute;width:0;height:0}
