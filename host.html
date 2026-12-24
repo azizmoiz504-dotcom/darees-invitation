@@ -5,17 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#fbf6ea">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; base-uri 'none'">
+<meta name="theme-color" content="#fff8f8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; base-uri 'none'">
 <title>Darees guest list</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f3b2e'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="host.css?v=8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23780324'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="host.css?v=9">
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
-  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
-  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.500M5 19.5h14"/></symbol>
-  <symbol id="i-reply" viewBox="0 0 24 24"><path d="M9.5 6 4.5 11l5 5M4.5 11H14a5.5 5.5 0 0 1 5.5 5.500V18"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
@@ -31,17 +30,30 @@
 </svg>
 <noscript><p class="noscript">Please turn on JavaScript to open the guest list.</p></noscript>
 
-<div id="app">
+<main id="login" class="login" hidden>
+  <form id="loginForm" class="login-card" novalidate>
+    <h1>Darees</h1>
+    <div class="rule" aria-hidden="true"></div>
+    <p>The guest list, for hosts only.</p>
+    <label for="keyInput">Host key</label>
+    <input id="keyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" aria-describedby="loginHint loginError">
+    <p id="loginHint" class="hint">Saved on this device until you lock the page.</p>
+    <p id="loginError" class="error" role="alert"></p>
+    <button class="btn primary wide" type="submit">Open guest list</button>
+  </form>
+</main>
+
+<div id="app" hidden>
   <header class="top">
     <div class="top-in">
       <h1>Darees <span>Guest list</span></h1>
       <div class="top-actions">
-        <button id="setBtn" class="btn quiet" type="button"><svg><use href="#i-settings"/></svg>Settings</button>
+        <button id="refreshBtn" class="btn quiet" type="button" aria-label="Refresh"><svg><use href="#i-refresh"/></svg><span class="wide-only">Refresh</span></button>
+        <button id="lockBtn" class="btn quiet" type="button"><svg><use href="#i-lock"/></svg>Lock</button>
       </div>
     </div>
   </header>
-  <div id="setup" class="notice" hidden><p>Add your WhatsApp number first. Guests send their replies to it.</p><button class="btn primary" type="button">Add my number</button></div>
-  <div id="replies" class="replies" role="status"></div>
+  <p id="demoNote" class="demo" hidden>Demo only. Guests and replies stay in this browser. Connect the Google Sheet before sending invitations.</p>
   <main class="layout">
     <aside class="side">
       <section class="totals" aria-label="Totals">
@@ -58,23 +70,15 @@
       <div class="tools">
         <button id="addBtn" class="btn primary" type="button"><svg><use href="#i-plus"/></svg>Add a guest</button>
         <button id="pasteBtn" class="btn" type="button"><svg><use href="#i-list"/></svg>Paste a list</button>
-        <button id="replyBtn" class="btn" type="button"><svg><use href="#i-reply"/></svg>Paste a reply</button>
+        <button id="csvBtn" class="btn" type="button"><svg><use href="#i-download"/></svg>Download list</button>
       </div>
-      <section class="device" aria-labelledby="deviceTitle">
-        <h2 id="deviceTitle">This list is saved on this device</h2>
-        <p class="hint">Other phones and computers cannot see it. Keep a backup in case this browser is cleared.</p>
-        <div class="tools">
-          <button id="backupBtn" class="btn" type="button"><svg><use href="#i-download"/></svg>Backup</button>
-          <button id="restoreBtn" class="btn" type="button"><svg><use href="#i-upload"/></svg>Restore</button>
-          <button id="csvBtn" class="btn all" type="button"><svg><use href="#i-list"/></svg>Download for Excel</button>
-        </div>
-        <input id="file" type="file" accept=".json,application/json" aria-label="Backup file" hidden>
-      </section>
+      <p id="updated" class="hint updated"></p>
     </aside>
     <section class="main" aria-label="Guests">
       <div class="search"><svg><use href="#i-search"/></svg><input id="search" type="search" placeholder="Search name or number" aria-label="Search guests" autocomplete="off"></div>
       <div id="chips" class="chips" role="group" aria-label="Show"></div>
-      <div id="problem" class="problem" role="alert" hidden><p></p></div>
+      <div id="problem" class="problem" role="alert" hidden><p></p><button class="btn" type="button">Try again</button></div>
+      <div id="loading" class="state" role="status">Opening the guest list&hellip;</div>
       <div id="empty" class="state" hidden><h2></h2><p></p></div>
       <ul id="cards" class="cards"></ul>
     </section>
@@ -93,15 +97,7 @@
       <div class="stepper" role="group" aria-labelledby="lMen"><label id="lMen" for="gMen">Men invited</label><div><button type="button" data-step="-1" aria-label="Fewer men"><svg><use href="#i-minus"/></svg></button><input id="gMen" inputmode="numeric" maxlength="2"><button type="button" data-step="1" aria-label="More men"><svg><use href="#i-plus"/></svg></button></div></div>
       <div class="stepper" role="group" aria-labelledby="lWomen"><label id="lWomen" for="gWomen">Women invited</label><div><button type="button" data-step="-1" aria-label="Fewer women"><svg><use href="#i-minus"/></svg></button><input id="gWomen" inputmode="numeric" maxlength="2"><button type="button" data-step="1" aria-label="More women"><svg><use href="#i-plus"/></svg></button></div></div>
     </div>
-    <div id="editOnly" hidden>
-      <label for="gStatus">Reply</label>
-      <select id="gStatus"><option value="">Waiting</option><option value="yes">Coming</option><option value="no">Not coming</option></select>
-      <div id="comingWrap" class="steppers">
-        <div class="stepper" role="group" aria-labelledby="lMenC"><label id="lMenC" for="gMenC">Men coming</label><div><button type="button" data-step="-1" aria-label="Fewer men coming"><svg><use href="#i-minus"/></svg></button><input id="gMenC" inputmode="numeric" maxlength="2"><button type="button" data-step="1" aria-label="More men coming"><svg><use href="#i-plus"/></svg></button></div></div>
-        <div class="stepper" role="group" aria-labelledby="lWomenC"><label id="lWomenC" for="gWomenC">Women coming</label><div><button type="button" data-step="-1" aria-label="Fewer women coming"><svg><use href="#i-minus"/></svg></button><input id="gWomenC" inputmode="numeric" maxlength="2"><button type="button" data-step="1" aria-label="More women coming"><svg><use href="#i-plus"/></svg></button></div></div>
-      </div>
-      <label class="tick"><input id="gSent" type="checkbox"> Invitation sent</label>
-    </div>
+    <label id="sentWrap" class="tick" hidden><input id="gSent" type="checkbox"> Invitation sent</label>
     <p id="gError" class="error" role="alert"></p>
     <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button id="gSave" class="btn primary" type="submit">Add guest</button></div>
   </form>
@@ -122,37 +118,6 @@
   </form>
 </dialog>
 
-<dialog id="setDlg" aria-labelledby="setTitle">
-  <form id="setForm" novalidate>
-    <h2 id="setTitle">Your WhatsApp number</h2>
-    <label for="hostPhone">Number that receives replies</label>
-    <input id="hostPhone" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="hostHint setError">
-    <p id="hostHint" class="hint">Saved on this device and included in the links you send, so guests can reply to you. For numbers outside the UAE, include the country code.</p>
-    <p id="setError" class="error" role="alert"></p>
-    <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save number</button></div>
-  </form>
-</dialog>
-
-<dialog id="replyDlg" aria-labelledby="replyTitle">
-  <form id="replyForm" novalidate>
-    <h2 id="replyTitle">Paste a reply</h2>
-    <label for="replyText">The guest’s whole WhatsApp message</label>
-    <textarea id="replyText" rows="7" spellcheck="false" autocomplete="off" aria-describedby="replyHint replyError"></textarea>
-    <p id="replyHint" class="hint">Include the link under “For the hosts”. You can paste several replies together.</p>
-    <p id="replyError" class="error" role="alert"></p>
-    <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Save reply</button></div>
-  </form>
-</dialog>
-
-<dialog id="restoreDlg" aria-labelledby="restoreTitle" aria-describedby="restoreText">
-  <form id="restoreForm">
-    <h2 id="restoreTitle">Replace this list?</h2>
-    <p id="restoreText"></p>
-    <p id="restoreError" class="error" role="alert"></p>
-    <div class="dlg-actions"><button class="btn" type="button" data-close>Keep this list</button><button class="btn danger" type="submit">Replace list</button></div>
-  </form>
-</dialog>
-
 <dialog id="delDlg" aria-labelledby="delTitle" aria-describedby="delText">
   <form id="delForm">
     <h2 id="delTitle">Delete this guest?</h2>
@@ -163,8 +128,8 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=8"></script>
-<script src="api.js?v=8"></script>
-<script src="host.js?v=8"></script>
+<script src="config.js?v=9"></script>
+<script src="api.js?v=9"></script>
+<script src="host.js?v=9"></script>
 </body>
 </html>

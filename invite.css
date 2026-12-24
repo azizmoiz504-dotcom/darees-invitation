@@ -135,8 +135,6 @@ main{padding:max(10px,env(safe-area-inset-top)) 8px 96px}
 .reply{margin-top:34px;--n:42px!important}
 .reply .paper::after{height:180px;opacity:.75}.reply .paper::before{display:none}
 .reply-in{position:relative;z-index:1;max-width:520px;margin:0 auto;padding:64px 26px 70px;text-align:center}
-.lang{position:absolute;z-index:2;inset-block-start:14px;inset-inline-end:54px;min-height:44px;padding:4px 10px;color:var(--crimson);font-size:1.4rem;line-height:1;text-decoration:underline;text-decoration-color:var(--hair);text-underline-offset:6px}
-.lang[lang=en]{font-family:Card,serif;font-size:1.05rem}
 .dear{font-size:1.25rem;color:var(--brown)}
 .guest{font-size:clamp(1.9rem,8.4vw,2.7rem);line-height:1.2;color:var(--crimson);text-wrap:balance;overflow-wrap:anywhere}
 .guest.long{font-size:clamp(1.6rem,6.6vw,2.2rem)}
@@ -205,3 +203,4 @@ form{margin-top:24px}
 @media(prefers-reduced-motion:reduce){.js .q3 img{clip-path:none}}
 html[lang=ar] body{font-family:Kanz,Card,"Times New Roman",serif}
 @media(max-width:759px){.salut{font-size:min(1.42rem,5vw)}.salut p{white-space:nowrap}}
+.pole{z-index:2}.flag{z-index:1;left:calc(37*var(--u));top:calc(50*var(--u));width:calc(134*var(--u))}.p-ring:not(.p-ring2,.p-ring3){top:calc(133*var(--u))}

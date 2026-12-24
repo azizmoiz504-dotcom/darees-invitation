@@ -16,25 +16,13 @@
       needLink: 'To reply, please open the personal link that was sent to you. If you can’t find it, any of the hosts can send it again.',
       loading: 'Finding your invitation…', loadFail: 'We couldn’t load your invitation just now.', tryAgain: 'Try again',
       yes: 'Yes, with joy', no: 'Sorry, I can’t come', menComing: 'Men', womenComing: 'Women', upTo: 'up to {n}', less: 'Fewer', more: 'More',
-      msgLabel: 'A message for the hosts (optional)', send: 'Send reply on WhatsApp', sending: 'Opening WhatsApp…', again: 'Open WhatsApp again',
+      msgLabel: 'A message for the hosts (optional)', send: 'Send my reply', sending: 'Sending…', again: 'Open WhatsApp again',
       pick: 'Please choose yes or no first.', atLeast: 'Please add at least one person who is coming.', fail: 'Your reply didn’t go through. Please try again.',
       doneYes: 'So glad you’re coming', doneYesText: 'Coming: {c}.', doneNo: 'You’ll be missed', doneNoText: 'Thank you for letting us know.', press: 'Press send in WhatsApp to deliver your reply.',
       and: ' and ', change: 'Change my reply',
-      },
-    ar: {
-      coverLine: 'أنتم مدعوون', coverTap: 'اضغط للفتح', skip: 'تخطي', dear: 'إلى', generic: 'يسعدنا أن ندعوكم',
-      countsTitle: 'هذه الدعوة لعدد', man: 'رجال', men: 'رجال', woman: 'نساء', women: 'نساء',
-      directions: 'الاتجاهات', calendar: 'أضف إلى التقويم', rsvpTitle: 'هل ستشاركوننا الفرحة؟', rsvpIntro: 'ردكم يساعدنا على الاستعداد لاستقبال الجميع.',
-      needLink: 'للرد على الدعوة، افتحوا الرابط الشخصي الذي أرسل إليكم. وإن لم تجدوه، يمكن لأي من المضيفين إرساله مرة أخرى.',
-      loading: 'نبحث عن دعوتكم…', loadFail: 'تعذر تحميل دعوتكم الآن.', tryAgain: 'حاول مرة أخرى',
-      yes: 'نعم، بكل سرور', no: 'أعتذر عن الحضور', menComing: 'الرجال', womenComing: 'النساء', upTo: 'حتى {n}', less: 'أقل', more: 'أكثر',
-      msgLabel: 'رسالة إلى المضيفين (اختياري)', send: 'أرسل الرد عبر واتساب', sending: 'جارٍ فتح واتساب…', again: 'افتح واتساب مرة أخرى',
-      pick: 'اختاروا نعم أو لا أولاً من فضلكم.', atLeast: 'أضيفوا شخصاً واحداً على الأقل من فضلكم.', fail: 'لم يصل ردكم. حاولوا مرة أخرى من فضلكم.',
-      doneYes: 'سعداء بحضوركم', doneYesText: 'الحضور: {c}.', doneNo: 'سنفتقدكم', doneNoText: 'شكراً لإخبارنا.', press: 'اضغطوا زر الإرسال في واتساب ليصلنا ردكم.',
-      and: '، ', change: 'تغيير الرد',
       }
   };
-  var lang = store('localStorage', 'darees-lang') === 'ar' ? 'ar' : 'en';
+  var lang = 'en';
   var t = function (k) { return T[lang][k]; };
 
   var guest = null, loadState = 'none', saved = null;
@@ -58,7 +46,6 @@
   function setLang(l) {
     lang = l; root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
     all('[data-i18n]').forEach(function (e) { e.textContent = t(e.getAttribute('data-i18n')); });
-    var b = $('lang'); b.textContent = l === 'ar' ? 'English' : 'العربية'; b.lang = l === 'ar' ? 'en' : 'ar';
     renderActions(); renderGuest(); renderRsvp();
   }
 
@@ -307,7 +294,6 @@ var f = $('doneChest'); f.hidden = r.status !== 'yes'; f.classList.remove('in');
   function watch(e) { if (io) io.observe(e); else e.classList.add('in'); }
 
   all('.rv, .q3').forEach(watch);
-  $('lang').addEventListener('click', function () { var l = lang === 'en' ? 'ar' : 'en'; store('localStorage', 'darees-lang', l); setLang(l); });
   setLang(lang); load();
   window.__dareesReady = true;
 })();
