@@ -12,3 +12,4 @@ html:has(.cover:not(.open):not(.quick)) .da{visibility:hidden}
 .da-spot{margin:30px auto 0;padding-top:26px;border-top:1px solid #d3a95066}.da-frame{width:min(100%,280px);height:200px;margin:auto;border:1px solid #d3a950;border-radius:6px;overflow:hidden;background:#560118}.da-frame iframe{display:block;width:100%;height:100%;border:0}
 @media(prefers-reduced-motion:no-preference){.is-ask .da-play{animation:ask 1.6s ease-out infinite}}@keyframes ask{from{box-shadow:0 0 0 0 #78032488}to{box-shadow:0 0 0 14px #78032400}}
 @media print{.da-spot{display:none}}
+.da-spot{margin-top:40px;padding-top:0;border:0}.da-frame{width:200px;height:200px;border-color:#d3a95088}
