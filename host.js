@@ -102,7 +102,7 @@
       if (loaded) list.forEach(function (g) { var o = old[g.id]; if (o && g.status && (o.status !== g.status || o.updatedAt !== g.updatedAt)) { news.push(g); fresh[g.id] = Date.now(); } });
       var changed = !loaded || JSON.stringify([list, got.messages]) !== JSON.stringify([guests, messages]);
       guests = list; messages = got.messages; loaded = true; $("problem").hidden = true;
-      if (changed) render();
+      if (changed && !(document.activeElement && document.activeElement.className === "whose")) render(); else if (changed) loaded = true;
       if (news.length === 1) toast(news[0].name + (news[0].status === "yes" ? " is coming" : " can\u2019t come"));
       else if (news.length) toast(news.length + " new replies");
     } catch (err) {
@@ -249,6 +249,13 @@
     if (!host && g.group) who.append(el("p", "tag", g.group));
     var s = el("span", "status"); s.append(icon(st === "yes" ? "check" : st === "no" ? "close" : "clock"), WORD[st]);
     top.append(who, s); li.append(top);
+    if (!g.host) { // added before the lists were split: one tap puts him on the right list
+      var w = el("select", "whose"); w.setAttribute("aria-label", "Whose guest is " + g.name + "?");
+      ["Whose guest?"].concat(HOSTS).forEach(function (n, i) { var o = el("option", "", n); o.value = i || ""; w.append(o); });
+      w.onchange = async function () { var h = w.value; if (!h) return; w.disabled = true; var r = await save(function (k) { return API.hostUpdate(k, g.id, { host: h }); }); if (r) { swap(r.value); toast(g.name + " is on " + shortName(h) + "\u2019s list"); } else w.disabled = false; };
+      w.onblur = function () { setTimeout(render, 400); };
+      li.append(w);
+    }
     if (g.message) { var m = el("p", "note", g.message); m.dir = "auto"; li.append(m); }
     var acts = el("div", "acts"), a = el("a", "btn" + (g.sentAt ? "" : " primary"));
     if (g.phone) { waLink(a, g); a.append(icon("chat"), g.sentAt ? "Send again" : "Send on WhatsApp"); }
@@ -333,7 +340,7 @@
   clearGrid();
   function openGuest(g) {
     editing = g; $("gName").value = g.name; $("gPhone").value = g.phone ? "+" + g.phone : ""; $("gError").textContent = "";
-    $("gHost").replaceChildren.apply($("gHost"), HOSTS.map(function (n, i) { var o = el("option", "", n); o.value = i + 1; return o; })); $("gHost").value = g.host || "1"; $("gGroup").value = g.group;
+    $("gHost").replaceChildren.apply($("gHost"), HOSTS.map(function (n, i) { var o = el("option", "", n); o.value = i + 1; return o; })); if (!g.host) { var no = el("option", "", "No host yet"); no.value = ""; $("gHost").prepend(no); } $("gHost").value = g.host; $("gGroup").value = g.group;
     $("groups").replaceChildren.apply($("groups"), groupsOf(guests).map(function (n) { var o = el("option"); o.value = n; return o; }));
     $("guestDlg").showModal(); $("gName").focus();
   }
