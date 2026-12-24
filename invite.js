@@ -9,20 +9,38 @@
 
   /* ---------- words ---------- */
   var T = {
-    en: {
-      coverLine: 'You are invited', coverTap: 'Tap to open', skip: 'Skip', dear: 'Dear', generic: 'You are warmly invited',
-      forOne: 'This invitation is for one person.',
-      directions: 'Directions', calendar: 'Add to calendar', rsvpTitle: 'Will you join us?', rsvpIntro: 'A quick reply helps us prepare for everyone.',
-      needLink: 'To reply, please open the personal link that was sent to you. If you can’t find it, any of the hosts can send it again.',
-      loading: 'Finding your invitation…', loadFail: 'We couldn’t load your invitation just now.', tryAgain: 'Try again',
-      yes: 'Yes, with joy', no: 'Sorry, I can’t come', 
-      msgLabel: 'A message for the hosts (optional)', send: 'Send my reply', sending: 'Sending…', again: 'Open WhatsApp again',
-      pick: 'Please choose yes or no first.', fail: 'Your reply didn’t go through. Please try again.',
-      doneYes: 'So glad you’re coming', doneYesText: 'We can’t wait to see you.', doneNo: 'You’ll be missed', doneNoText: 'Thank you for letting us know.', press: 'Press send in WhatsApp to deliver your reply.',
-      and: ' and ', change: 'Change my reply',
-      }
+    ar: {
+      coverLine: 'أنت مدعو',
+      coverTap: 'اضغط للفتح',
+      skip: 'تخطي',
+      dear: 'إلى',
+      generic: 'يسعدنا أن ندعوك',
+      forOne: 'هذه الدعوة لشخص واحد.',
+      directions: 'الموقع',
+      calendar: 'أضف إلى التقويم',
+      rsvpTitle: 'هل ستحضر؟',
+      rsvpIntro: 'ردك يساعدنا على الاستعداد لاستقبال الجميع.',
+      needLink: 'للرد على الدعوة، افتح الرابط الشخصي الذي أُرسل إليك. وإن لم تجده، يمكن لأي من المضيفين إرساله مرة أخرى.',
+      loading: 'نبحث عن دعوتك…',
+      loadFail: 'تعذر تحميل دعوتك الآن.',
+      tryAgain: 'حاول مرة أخرى',
+      yes: 'نعم، بكل سرور',
+      no: 'أعتذر عن الحضور',
+      msgLabel: 'رسالة إلى المضيفين (اختياري)',
+      send: 'أرسل الرد',
+      sending: 'جارٍ الإرسال…',
+      again: 'افتح واتساب مرة أخرى',
+      pick: 'اختر نعم أو لا أولاً من فضلك.',
+      fail: 'لم يصل ردك. حاول مرة أخرى من فضلك.',
+      doneYes: 'سعداء بحضورك',
+      doneYesText: 'نتطلع إلى لقائك.',
+      doneNo: 'سنفتقدك',
+      doneNoText: 'شكراً لإخبارنا.',
+      press: 'اضغط زر الإرسال في واتساب ليصلنا ردك.',
+      change: 'تغيير الرد'
+    }
   };
-  var lang = 'en';
+  var lang = 'ar';
   var t = function (k) { return T[lang][k]; };
 
   var guest = null, loadState = 'none', saved = null;
@@ -152,7 +170,7 @@
     loadState = 'loading'; renderGuest(); renderRsvp();
     var slow = setTimeout(function () { $('dear').classList.remove('wait'); }, 2500);
     Promise.resolve().then(function () { return window.DareesAPI.getGuest(gid); }).then(function (g) {
-      if (!g || !g.name) throw new Error(T.en.needLink);
+      if (!g || !g.name) throw new Error(T.ar.needLink);
       guest = { name: String(g.name) };
       waUrl = goodUrl(g.whatsappUrl);
       if (g.status === 'yes' || g.status === 'no') saved = { status: g.status, message: String(g.message || '') };
@@ -171,11 +189,11 @@
   function renderActions() {
     var e = cfg.event || {}, act = $('actions'); act.textContent = '';
     if (/^https?:\/\//i.test(e.mapUrl || '')) {
-      var m = document.createElement('a'); m.className = 'btn btn-line'; m.href = e.mapUrl; m.target = '_blank'; m.rel = 'noopener';
+      var m = document.createElement('a'); m.className = 'chip'; m.href = e.mapUrl; m.target = '_blank'; m.rel = 'noopener';
       m.innerHTML = PIN; m.append(t('directions')); act.append(m);
     }
     if (/^\d{4}-\d{2}-\d{2}$/.test(e.date || '')) {
-      var c = document.createElement('button'); c.type = 'button'; c.className = 'btn btn-line'; c.innerHTML = CAL; c.append(t('calendar')); c.onclick = calendar; act.append(c);
+      var c = document.createElement('button'); c.type = 'button'; c.className = 'chip'; c.innerHTML = CAL; c.append(t('calendar')); c.onclick = calendar; act.append(c);
     }
     act.hidden = !act.children.length;
   }
@@ -225,7 +243,7 @@
     }
   }
   function count() { $('counter').textContent = msg.value.length + ' / 500'; }
-  function setError(k) { errKey = k; $('formError').textContent = k ? (T.en[k] ? t(k) : k) : ''; }
+  function setError(k) { errKey = k; $('formError').textContent = k ? (T.ar[k] ? t(k) : k) : ''; }
   msg.addEventListener('input', count);
   form.addEventListener('change', function (e) { if (e.target.name === 'status') { pick.status = e.target.value; setError(''); } });
   form.addEventListener('submit', function (e) {

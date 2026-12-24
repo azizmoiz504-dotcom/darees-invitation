@@ -260,3 +260,18 @@ main{padding:0!important}
 .actions{border-top-color:#d3a95066}
 .done-chest{width:190px}
 @media(max-width:372px){.when{font-size:3.72cqw}}
+
+/* v13: the pole stands inside the frame; Arabic page; map and calendar sit quietly between the card and the reply */
+.card{--rise:44px}
+.p-base{bottom:calc(var(--rise) + 5*var(--u))}.shaft{bottom:calc(var(--rise) + 60*var(--u))}
+.p-foot{position:absolute;left:4%;width:89%;height:calc(11*var(--u));bottom:calc(var(--rise) - 3*var(--u));border-radius:calc(2*var(--u)) calc(2*var(--u)) calc(3*var(--u)) calc(3*var(--u));background:linear-gradient(#fff5,#0000 35%,#0004),linear-gradient(90deg,#5c5c5e,#a5a5a8 18%,#77777a 34%,#ececee 52%,#808083 66%,#a9a9ac 86%,#5f5f62)}
+@media(min-width:560px){.card{--rise:calc(66*var(--u))}}
+.actions{display:flex;justify-content:center;gap:10px 30px;flex-wrap:wrap;margin:18px 0 0;padding:0;border:0}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;color:#780324;text-decoration:none;font-size:1.45rem;line-height:1.2;border-bottom:1px solid #c9a15a}
+.chip svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.page{padding-bottom:26px!important}
+html[lang=ar] .cover-line{font-size:1.9rem}html[lang=ar] .cover-tap{font-size:1.7rem;padding:8px 34px}html[lang=ar] .cover-skip{font-size:1.45rem}
+.cover-name.ar{font-size:clamp(2.6rem,12vw,3.8rem)}.guest.ar{font-size:clamp(2.8rem,12.5vw,4rem)}
+html[lang=ar] .dear{font-size:1.8rem}html[lang=ar] .for-one{font-size:1.5rem}html[lang=ar] .ask{font-size:2.5rem}html[lang=ar] .intro,html[lang=ar] .rsvp-note,html[lang=ar] .done p{font-size:1.6rem}
+html[lang=ar] .reply .btn,html[lang=ar] .choice span{font-size:1.75rem}html[lang=ar] .msg label{font-size:1.5rem}html[lang=ar] .done h3{font-size:2.7rem}html[lang=ar] .counter{font-size:1.1rem}
+.cover-name.ar,.guest.ar{font-feature-settings:'liga' 0,'dlig' 0}
