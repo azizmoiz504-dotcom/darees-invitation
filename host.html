@@ -10,7 +10,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; base-uri 'none'">
 <title>Guest list</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23780324'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="host.css?v=28">
+<link rel="stylesheet" href="host.css?v=29">
 </head>
 <body translate="no" class="notranslate">
 <svg class="sprite" aria-hidden="true">
@@ -61,7 +61,7 @@
     </section>
 
     <section class="box">
-      <h2><i>2</i>Your message</h2>
+      <h2><i>2</i>Your message to all your guests</h2>
       <p id="mView" dir="auto"></p>
       <button id="mChange" class="btn" type="button">Change the message</button>
       <form id="msgForm" hidden>
@@ -78,6 +78,9 @@
       <div id="sendPick" class="pick" role="group" aria-label="Who to send to"></div>
       <div class="bar"><b id="barFill"></b></div>
       <p id="sendState" class="hint"></p>
+      <div id="nBox"><label for="nText">Message to <bdi id="nFor"></bdi></label>
+        <textarea id="nText" rows="7" maxlength="1500" dir="auto"></textarea>
+        <p class="hint">Change anything you like. It changes only for him.</p></div>
       <a id="next" class="btn primary big"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send to <bdi id="nextName"></bdi></span></a>
       <button id="undo" class="link" type="button" hidden></button>
       <p id="sendHow" class="hint">It opens your own WhatsApp with the message ready. Press send there, come back here, and the next person is waiting.</p>
@@ -106,6 +109,15 @@
   </form>
 </dialog>
 
+<dialog id="sendDlg" aria-labelledby="sendTitle">
+  <form method="dialog">
+    <h2 id="sendTitle">Message to <bdi id="sFor"></bdi></h2>
+    <label for="sText" class="sr">Message</label><textarea id="sText" rows="11" maxlength="1500" dir="auto"></textarea>
+    <p class="hint">Change anything you like. It changes only for him.</p>
+    <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><a id="sGo" class="btn primary"><svg aria-hidden="true"><use href="#i-chat"/></svg>Send</a></div>
+  </form>
+</dialog>
+
 <dialog id="delDlg" aria-labelledby="delTitle" aria-describedby="delText">
   <form id="delForm">
     <h2 id="delTitle">Delete this guest?</h2>
@@ -116,8 +128,8 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=28"></script>
-<script src="api.js?v=28"></script>
-<script src="host.js?v=28"></script>
+<script src="config.js?v=29"></script>
+<script src="api.js?v=29"></script>
+<script src="host.js?v=29"></script>
 </body>
 </html>

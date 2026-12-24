@@ -134,12 +134,24 @@
   function swap(g) { guests = guests.map(function (x) { return x.id === g.id ? g : x; }); render(); }
 
   /* ---------- WhatsApp: opens this phone's own WhatsApp with the message ready ---------- */
+  /* words changed for one guest only; they last until the page is closed */
+  var drafts = {};
+  function textFor(g) { return drafts[g.id] != null ? drafts[g.id] : messageFor(g); }
+  function waUrl(g) {
+    var t = textFor(g).trim(), link = linkFor(g); if (t.indexOf(link) < 0) t = (t + "\n\n" + link).trim(); // his link always goes with it
+    return "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(t);
+  }
+  function openSend(g) {
+    $("sFor").textContent = g.name; $("sText").value = textFor(g);
+    $("sText").oninput = function () { drafts[g.id] = $("sText").value; waLink($("sGo"), g, false); };
+    waLink($("sGo"), g, false); $("sendDlg").showModal(); $("sText").setSelectionRange(0, 0); $("sText").scrollTop = 0; $("sGo").focus();
+  }
   function waLink(a, g, run) {
-    a.href = "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(messageFor(g));
+    a.href = waUrl(g);
     a.target = "_blank"; a.rel = "noopener noreferrer";
     a.onclick = async function () {
       if (dirty && g.host === host) saveMessage(); // the newest words are kept and used
-      a.href = "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(messageFor(g));
+      a.href = waUrl(g); if (!run) setTimeout(function () { $("sendDlg").close(); }, 0);
       if (run) lastSent = g.id;
       /* move to the next person at once; WhatsApp is already opening */
       var was = g.sentAt; g.sentAt = new Date().toISOString(); setTimeout(render, 0);
@@ -178,15 +190,18 @@
       pickRow($("groupPick"), gs, $("aGroup").value.trim(), function (n) { $("aGroup").value = n; render(); }, null);
       /* 2: message */
       if (!dirty) $("mText").value = toWords(templateFor(host));
-      var eg = own.filter(inGroup).find(function (g) { return !g.sentAt; }) || own[0];
-      $("mView").textContent = eg ? messageFor(eg) : toWords(templateFor(host)); $("mView").hidden = $("mChange").hidden = writing; $("msgForm").hidden = !writing;
+      $("mView").textContent = toWords(templateFor(host)); $("mView").hidden = $("mChange").hidden = writing; $("msgForm").hidden = !writing;
       /* 3: send */
       pickRow($("sendPick"), names, group, setGroup, "All my guests", many);
       var set = own.filter(inGroup).filter(function (g) { return g.phone; }), left = set.filter(function (g) { return !g.sentAt; }), done = set.length - left.length, next = left[0];
       $("barFill").style.width = (set.length ? done / set.length * 100 : 0) + "%";
       $("sendState").textContent = !set.length ? "Add your guests first." : left.length ? done + " of " + set.length + " sent" : "All " + set.length + " sent. Well done!";
       $("next").hidden = !next; $("sendHow").hidden = !next;
-      if (next) { waLink($("next"), next, true); $("nextName").textContent = next.name; }
+      if (next) { waLink($("next"), next, true); $("nextName").textContent = $("nFor").textContent = next.name;
+        if ($("nText").value !== textFor(next)) { $("nText").value = textFor(next); $("nText").scrollTop = 0; }
+        $("nText").oninput = function () { drafts[next.id] = $("nText").value; waLink($("next"), next, true); };
+      }
+      $("nBox").hidden = !next;
       var u = lastSent && guests.find(function (g) { return g.id === lastSent && g.sentAt && g.host === host; });
       $("undo").hidden = !u; if (u) $("undo").textContent = "I didn\u2019t send it to " + u.name;
     }
@@ -258,8 +273,8 @@
       li.append(w);
     }
     if (g.message) { var m = el("p", "note", g.message); m.dir = "auto"; li.append(m); }
-    var acts = el("div", "acts"), a = el("a", "btn" + (g.sentAt ? "" : " primary"));
-    if (g.phone) { waLink(a, g); a.append(icon("chat"), g.sentAt ? "Send again" : "Send on WhatsApp"); }
+    var acts = el("div", "acts"), a = el("button", "btn" + (g.sentAt ? "" : " primary")); a.type = "button";
+    if (g.phone) { a.onclick = function () { openSend(g); }; a.append(icon("chat"), g.sentAt ? "Send again" : "Send on WhatsApp"); }
     else { a = el("button", "btn", "Add number"); a.type = "button"; a.onclick = function () { openGuest(g); }; }
     var d = el("details"), sum = el("summary", "btn", "More"), menu = el("div", "menu"); d.open = !!open; sum.setAttribute("aria-label", "More for " + g.name);
     [["Copy link", function () { copy(linkFor(g)); }], ["Edit", function () { openGuest(g); }], ["Delete", function () { openDelete(g); }]].forEach(function (x) { var b = el("button", "", x[0]); b.type = "button"; b.onclick = function () { d.open = false; x[1](); }; menu.append(b); });

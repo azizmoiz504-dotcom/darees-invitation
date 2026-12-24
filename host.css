@@ -106,3 +106,4 @@ select{width:100%;min-height:50px;padding:11px 14px;margin-top:5px;font:inherit;
 .guest .row .x{margin:-8px -10px -8px -4px}
 .g-row,.g-head{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr) 34px!important;gap:0 6px}.g-row .x{width:34px}.g-head span{white-space:nowrap}
 @media(max-width:420px){.g-row input{padding:11px 9px;font-size:16px}.acts .btn{padding-left:10px;padding-right:10px}.guest .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 4px}.guest .row .x{grid-column:2;grid-row:1}.guest .row .status{grid-column:1/-1;grid-row:2;justify-self:start}}
+#nBox{margin:14px 0}#nBox textarea{margin-top:6px}#nBox .hint,#sendDlg .hint{margin:8px 0 0}
