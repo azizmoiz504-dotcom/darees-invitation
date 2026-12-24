@@ -16,7 +16,7 @@ button,textarea{font:inherit;color:inherit}button{background:none;border:0;paddi
 [lang=ar]{font-family:Kanz,Card,"Times New Roman",serif}
 [lang=en]{font-family:Card,"Times New Roman",serif}
 s{text-decoration:none;font-size:.46em;line-height:0;position:relative;top:-1.02em;margin-inline:.1em;white-space:nowrap}
-main{padding:max(10px,env(safe-area-inset-top)) 8px 40px}
+main{padding:max(10px,env(safe-area-inset-top)) 8px 96px}
 
 /* ---------- the card: --u is one unit of the original card (809 units wide) ---------- */
 .card{--u:1px;--n:42px;position:relative;isolation:isolate;max-width:860px;margin:0 auto;container-type:inline-size}
@@ -66,7 +66,7 @@ main{padding:max(10px,env(safe-area-inset-top)) 8px 40px}
 
 /* ---------- laptop and tablet: the card exactly as printed ---------- */
 @media(min-width:760px){
-  main{padding:28px 20px 60px}
+  main{padding:28px 20px 100px}
   body{background-size:42px auto}
   .card{--n:calc(62*var(--u));--u:calc(min(860px,100vw - 40px)/809)}
   .paper{background-size:calc(98*var(--u)) auto}
@@ -202,6 +202,6 @@ form{margin-top:24px}
 .gold{background-image:linear-gradient(180deg,#c99a00,#8a6000)}
 .js .q3{clip-path:none}.js .q3 img{clip-path:inset(-10% 0 -10% 100%)}.js .go .q3.in{animation:none}.js .go .q3.in img{animation:write 1.2s cubic-bezier(.45,.1,.3,1) .1s both}.now .q3 img{animation:none!important;clip-path:none!important}
 .cover-skip{inset-inline:0;margin:auto;width:88px;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 16px)}
-html:has(.cover) .da-btn{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.js .q3 img{clip-path:none}}
 html[lang=ar] body{font-family:Kanz,Card,"Times New Roman",serif}
+@media(max-width:759px){.salut{font-size:min(1.42rem,5vw)}.salut p{white-space:nowrap}}

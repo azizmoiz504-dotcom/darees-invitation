@@ -1,82 +1,48 @@
-/* Music player for the invitation. Nothing plays until a guest taps.
-   Call DareesAudio.start() inside the tap that opens the invitation. */
+/* Mini music player for the invitation: play or pause, mute, progress, tuck away.
+   Nothing plays until a guest taps. Call DareesAudio.start() inside the tap that opens the invitation.
+   With DAREES.audio.file set, there is no video at all. Otherwise the song comes from YouTube, whose own
+   player sits in its place at the foot of the page (YouTube does not allow it to be hidden). */
 (function () {
   'use strict';
   if (window.DareesAudio) return;
 
-  var TIMEOUT = 6000, BLOCKED_AFTER = 3500;
+  var TIMEOUT = 8000, BLOCKED_AFTER = 4000;
   var cfg = (window.DAREES && window.DAREES.audio) || {};
   var TEXT = {
-    en: {
-      open: 'Play music', stop: 'Pause music', close: 'Close music player', region: 'Music player',
-      play: 'Play', pause: 'Pause', retry: 'Try again', loading: 'Loading the music', playing: 'Now playing',
-      paused: 'Paused', ready: 'Tap play to listen', by: 'By ',
-      tap: 'Tap the play button on the video to begin.',
-      fail: 'The music could not load here. You can still enjoy it on YouTube.',
-      failFile: 'The music could not play just now. Please try again.',
-      link: 'Listen on YouTube', video: 'YouTube video player'
-    },
-    ar: {
-      open: 'تشغيل الموسيقى', stop: 'إيقاف الموسيقى مؤقتًا', close: 'إغلاق مشغل الموسيقى', region: 'مشغل الموسيقى',
-      play: 'تشغيل', pause: 'إيقاف مؤقت', retry: 'إعادة المحاولة', loading: 'جارٍ تحميل الموسيقى', playing: 'قيد التشغيل',
-      paused: 'متوقف مؤقتًا', ready: 'اضغط على زر التشغيل للاستماع', by: 'أداء ',
-      tap: 'اضغط على زر التشغيل في الفيديو للبدء.',
-      fail: 'تعذّر تحميل الموسيقى هنا. يمكنكم الاستماع إليها على يوتيوب.',
-      failFile: 'تعذّر تشغيل الموسيقى الآن. يُرجى المحاولة مرة أخرى.',
-      link: 'الاستماع على يوتيوب', video: 'مشغل فيديو يوتيوب'
-    }
+    en: { region: 'Music player', show: 'Show music player', hide: 'Tuck away the music player', play: 'Play', pause: 'Pause', mute: 'Mute', unmute: 'Turn sound on',
+      loading: 'Loading…', tap: 'Tap play once more', fail: 'The music could not load. Tap to try again.', video: 'YouTube video player', music: 'Music' },
+    ar: { region: 'مشغل الموسيقى', show: 'إظهار مشغل الموسيقى', hide: 'إخفاء مشغل الموسيقى', play: 'تشغيل', pause: 'إيقاف مؤقت', mute: 'كتم الصوت', unmute: 'تشغيل الصوت',
+      loading: 'جارٍ التحميل…', tap: 'اضغط زر التشغيل مرة أخرى', fail: 'تعذّر تحميل الموسيقى. اضغط للمحاولة مرة أخرى.', video: 'مشغل فيديو يوتيوب', music: 'الموسيقى' }
   };
+  function svg(c, d) { return '<svg class="' + c + '" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; }
   var ICON = {
-    note: '<svg class="da-note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V5.8l10-2v11.7"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></svg>',
-    bars: '<span class="da-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>',
-    play: '<svg class="da-i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13l10-6.5z"/></svg>',
-    pause: '<svg class="da-i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>',
-    close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'
+    play: svg('i-play', '<path class="s" d="M8 5.200v13.600l11-6.800z"/>'), pause: svg('i-pause', '<path class="s" d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z"/>'),
+    on: svg('i-on', '<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>'),
+    off: svg('i-off', '<path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM16 9.500l5 5M21 9.500l-5 5"/>'),
+    hide: svg('', '<path d="M6 9.500l6 6 6-6"/>'), note: svg('', '<path d="M9 17.500V5.800l10-2v11.700"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>')
   };
+  var root, bar, pill, playBtn, muteBtn, hideBtn, line, fill, spot, frame, note;
+  var state = 'ready', shown = false, muted = false, wanted = false, tries = 0; // ready | loading | playing | paused | tap | fail
+  var player = null, playerReady = false, audio = null, session = 0, timer = 0, fade = 0, apiPromise = null;
+  var title = cfg.title || 'Gair E Madhe Shahe Deen (Instrumental)', credit = cfg.credit || 'Bulbul Production';
 
-  var root, btn, card, frame, playBtn, closeBtn, status, link, titleEl, byEl;
-  var isOpen = false, mini = false, quiet = false, pulse = false, fade = 0, state = 'ready'; // ready | loading | playing | paused | tap | fail
-  var player = null, playerReady = false, audio = null, session = 0, timer = 0, apiPromise = null;
-
-  function videoId() {
-    var id = String(cfg.youtubeId || '');
-    return /^[\w-]{11}$/.test(id) ? id : '_SFJaart6Zs';
-  }
+  function videoId() { var id = String(cfg.youtubeId || ''); return /^[\w-]{11}$/.test(id) ? id : '_SFJaart6Zs'; }
   function t() { return /^ar/i.test(document.documentElement.lang) ? TEXT.ar : TEXT.en; }
-
   function render() {
     if (!root) return;
-    var s = t(), on = state === 'playing';
+    var s = t(), busy = state === 'playing' || state === 'loading';
     root.setAttribute('data-state', state);
-    root.classList.toggle('is-open', isOpen);
-    root.classList.toggle('is-mini', mini);
-    root.classList.toggle('is-pulse', pulse && !on);
-    root.classList.toggle('is-ar', s === TEXT.ar);
-    if (cfg.file) btn.setAttribute('aria-label', on || state === 'loading' ? s.stop : s.open);
-    else {
-      btn.setAttribute('aria-expanded', String(isOpen));
-      btn.setAttribute('aria-label', isOpen ? s.close : s.open);
-    }
-    card.setAttribute('aria-label', s.region);
-    closeBtn.setAttribute('aria-label', s.close);
-    var busy = on || state === 'loading';
-    playBtn.setAttribute('aria-label', busy ? s.pause : state === 'fail' ? s.retry : s.play);
-    playBtn.classList.toggle('is-on', busy);
-    byEl.textContent = s.by;
-    link.textContent = s.link;
-    link.hidden = !!cfg.file || (state !== 'fail' && state !== 'tap');
-    frame.hidden = !!cfg.file || !frame.firstChild;
-    var line = state === 'fail' && cfg.file ? s.failFile : s[state];
-    if (status.textContent !== line) status.textContent = line;
-    var f = frame.querySelector('iframe');
-    if (f && f.title !== s.video) f.title = s.video;
+    root.classList.toggle('is-open', shown); root.classList.toggle('is-muted', muted);
+    bar.setAttribute('aria-label', s.region); pill.setAttribute('aria-label', s.show); hideBtn.setAttribute('aria-label', s.hide);
+    playBtn.setAttribute('aria-label', busy ? s.pause : s.play); playBtn.classList.toggle('is-on', busy);
+    muteBtn.setAttribute('aria-label', muted ? s.unmute : s.mute);
+    var l = s[state] && state !== 'ready' ? s[state] : credit, own = l === credit;
+    if (line.textContent !== l) line.textContent = l;
+    line.lang = own ? 'en' : document.documentElement.lang; line.dir = own ? 'ltr' : 'auto';
+    if (note) note.textContent = s.music;
+    var f = frame && frame.querySelector('iframe'); if (f && f.title !== s.video) f.title = s.video;
   }
-  function set(next) {
-    state = next;
-    if (next === 'playing') { pulse = false; quiet = false; }
-    else if (next === 'tap') pulse = true;
-    render();
-  }
+  function set(next) { state = next; if (next === 'playing') tries = 0; render(); }
 
   /* YouTube */
   function loadApi() {
@@ -101,42 +67,23 @@
     return apiPromise;
   }
 
+
   function dropPlayer() {
-    session++;
-    clearTimeout(timer);
-    var old = player;
-    player = null; playerReady = false;
+    session++; clearTimeout(timer);
+    var old = player; player = null; playerReady = false;
     try { if (old && old.destroy) old.destroy(); } catch (e) {}
     frame.textContent = '';
   }
-  function failed() {
-    dropPlayer();
-    if (mini) { // tuck the small player away; the round button then offers the full card
-      mini = false; isOpen = false; pulse = true;
-      set('ready');
-    } else set('fail');
-  }
-
-  function watchStart() { // iOS may refuse the first tap: ask for a tap on the video itself
-    clearTimeout(timer);
-    timer = setTimeout(function () { if (isOpen && state === 'loading') set('tap'); }, BLOCKED_AFTER);
-  }
-
+  function failed() { dropPlayer(); set(wanted ? 'fail' : 'ready'); wanted = false; }
+  function watchStart() { clearTimeout(timer); timer = setTimeout(function () { if (state === 'loading') { wanted = false; set('tap'); } }, BLOCKED_AFTER); }
   function makePlayer() {
     dropPlayer();
-    var mine = session;
-    set('loading');
-    var f = document.createElement('iframe');
+    var mine = session, f = document.createElement('iframe');
     var q = 'enablejsapi=1&playsinline=1&rel=0&hl=' + (t() === TEXT.ar ? 'ar' : 'en');
     if (/^https?:$/.test(location.protocol)) q += '&origin=' + encodeURIComponent(location.origin);
-    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture');
-    f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    f.setAttribute('allowfullscreen', '');
-    f.width = '100%'; f.height = '200';
+    f.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture'); f.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin'); f.setAttribute('allowfullscreen', '');
     f.src = 'https://www.youtube-nocookie.com/embed/' + videoId() + '?' + q;
-    frame.appendChild(f);
-    render();
-
+    frame.appendChild(f); render();
     loadApi().then(function () {
       if (mine !== session) return;
       timer = setTimeout(function () { if (mine === session) failed(); }, TIMEOUT);
@@ -145,175 +92,99 @@
         events: {
           onReady: function () {
             if (mine !== session) return;
-            clearTimeout(timer);
-            playerReady = true;
-            if (state !== 'loading') return;
-            player.playVideo();
-            watchStart();
+            clearTimeout(timer); playerReady = true;
+            if (wanted) { player.playVideo(); watchStart(); }
           },
           onStateChange: function (e) {
             if (mine !== session) return;
-            if (e.data === 1) {
-              clearTimeout(timer);
-              if (isOpen) set('playing'); else player.pauseVideo();
-            } else if (e.data === 2) {
-              clearTimeout(timer);
-              set('paused');
-            } else if (e.data === 0 && isOpen) {
-              player.seekTo(0, true);
-              player.playVideo();
-            }
+            if (e.data === 1) { clearTimeout(timer); wanted = true; shown = true; set('playing'); }
+            else if (e.data === 2) { clearTimeout(timer); set('paused'); }
+            else if (e.data === 0) { player.seekTo(0, true); player.playVideo(); }
           },
-          onError: function () { if (mine === session) failed(); }, // 2, 5, 100, 101, 150, 153
-          onAutoplayBlocked: function () {
-            if (mine === session && state === 'loading') { clearTimeout(timer); set('tap'); }
-          }
+          onError: function () { if (mine === session) failed(); },
+          onAutoplayBlocked: function () { if (mine === session && state === 'loading') { clearTimeout(timer); set('tap'); } }
         }
       });
     }).catch(function () { if (mine === session) failed(); });
   }
 
-  /* Local file */
+  /* the song as a file */
   function fileAudio() {
     if (audio) return audio;
-    audio = document.createElement('audio');
-    audio.loop = true;
-    audio.preload = 'none';
-    audio.src = cfg.file;
+    audio = document.createElement('audio'); audio.loop = true; audio.preload = 'auto'; audio.src = cfg.file;
     audio.addEventListener('playing', function () { set('playing'); });
     audio.addEventListener('pause', function () { if (state !== 'fail') set('paused'); });
-    audio.addEventListener('error', fileFailed);
-    root.appendChild(audio);
-    return audio;
-  }
-
-  function fileFailed() {
-    clearInterval(fade);
-    if (quiet) { quiet = false; pulse = true; set('ready'); return; }
-    isOpen = true; // show the friendly line
-    set('fail');
+    audio.addEventListener('error', function () { clearInterval(fade); if (wanted) set('fail'); });
+    root.appendChild(audio); return audio;
   }
   function fadeIn(a) { // iPhones ignore volume and simply play at the phone's level
-    clearInterval(fade);
-    var from = Date.now();
-    a.volume = 0;
-    fade = setInterval(function () {
-      var k = Math.min(1, (Date.now() - from) / 1500);
-      a.volume = 0.6 * k;
-      if (k === 1) clearInterval(fade);
-    }, 50);
+    clearInterval(fade); var from = Date.now(); a.volume = 0;
+    fade = setInterval(function () { var k = Math.min(1, (Date.now() - from) / 1500); a.volume = .65 * k; if (k === 1) clearInterval(fade); }, 50);
   }
 
   function play() {
+    wanted = true; set('loading');
     if (cfg.file) {
-      var a = fileAudio();
-      if (a.error) a.load();
-      set('loading');
-      fadeIn(a);
-      var p = a.play();
-      if (p) p.catch(function (e) {
-        if (e.name === 'NotAllowedError') { pulse = true; set('ready'); }
-        else if (e.name !== 'AbortError' && state === 'loading') fileFailed();
-      });
-    } else if (player && playerReady) {
-      set('loading');
-      player.playVideo();
-      watchStart();
-    } else makePlayer();
+      var a = fileAudio(); if (a.error) a.load(); a.muted = muted; fadeIn(a);
+      var p = a.play(); if (p) p.catch(function (e) { if (e.name !== 'AbortError') set(e.name === 'NotAllowedError' ? 'tap' : 'fail'); });
+    } else if (playerReady) {
+      if (++tries > 2) { tries = 0; set('tap'); spot.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; } // the phone wants a tap on the video itself
+      player.playVideo(); watchStart();
+    } else if (!player && !frame.firstChild) makePlayer();
   }
   function pause() {
-    clearTimeout(timer);
-    clearInterval(fade);
-    if (cfg.file) {
-      if (audio) audio.pause();
-      if (state === 'loading') set('paused');
-    } else if (playerReady) {
-      player.pauseVideo();
-      if (state !== 'fail') set('paused');
-    } else if (state === 'loading') { // not ready yet, so it cannot be paused: remove it
-      dropPlayer();
-      set('ready');
-    }
+    wanted = false; clearTimeout(timer); clearInterval(fade);
+    if (cfg.file) { if (audio) audio.pause(); } else if (playerReady) player.pauseVideo();
+    if (state !== 'fail') set('paused');
   }
-
-  /* Card */
-  function tapped() { var ua = navigator.userActivation; return !ua || ua.isActive; }
+  function mute() {
+    muted = !muted;
+    if (audio) audio.muted = muted; else if (playerReady) { if (muted) player.mute(); else player.unMute(); }
+    render();
+  }
+  function progress() {
+    if (state !== 'playing' || document.hidden) return;
+    var a = 0, b = 0;
+    try { if (audio) { a = audio.currentTime; b = audio.duration; } else { a = player.getCurrentTime(); b = player.getDuration(); } } catch (e) {}
+    if (b > 0) fill.style.transform = 'scaleX(' + Math.min(1, a / b) + ')';
+  }
+  function show(on, focus) { shown = on; render(); if (focus) (on ? playBtn : pill).focus({ preventScroll: true }); }
   function start() {
     if (!root) build();
     if (state === 'playing' || state === 'loading') return;
-    if (!tapped()) { pulse = true; render(); return; }
-    quiet = true;
-    if (!cfg.file) { mini = true; isOpen = true; render(); }
+    shown = true; var ua = navigator.userActivation;
+    if (ua && !ua.isActive) { render(); return; }
     play();
-  }
-  function open() {
-    if (!root || isOpen) return;
-    isOpen = true;
-    pulse = false;
-    render();
-    playBtn.focus({ preventScroll: true });
-    // Only a real tap may start sound, even if other code calls open().
-    if (state !== 'playing' && state !== 'loading' && tapped()) play();
-  }
-  function close() {
-    if (!root || !isOpen) return;
-    var hadFocus = card.contains(document.activeElement);
-    isOpen = false;
-    if (!cfg.file) pause(); // YouTube must never play out of sight
-    if (state === 'fail' || state === 'tap') state = 'ready';
-    render();
-    if (hadFocus) btn.focus({ preventScroll: true });
-  }
-  function toggle() { if (isOpen) close(); else open(); }
-
-  function press() { // the round button
-    if (!cfg.file) toggle();
-    else if (state === 'playing' || state === 'loading') pause();
-    else { pulse = false; isOpen = false; play(); }
   }
 
   function build() {
     if (root) return;
     cfg = (window.DAREES && window.DAREES.audio) || cfg;
-    root = document.createElement('div');
-    root.className = 'da';
-    root.innerHTML =
-      '<section class="da-card" id="da-card" role="dialog">' +
-        '<div class="da-head"><div class="da-text">' +
-          '<p class="da-title" lang="en" dir="ltr"></p>' +
-          '<p class="da-credit"><span class="da-by"></span><bdi lang="en"></bdi></p>' +
-        '</div><button type="button" class="da-x">' + ICON.close + '</button></div>' +
-        '<div class="da-frame"></div>' +
-        '<div class="da-foot"><button type="button" class="da-play">' + ICON.play + ICON.pause + '</button>' +
-          '<div class="da-info"><p class="da-status" role="status"></p>' +
-          '<a class="da-link" target="_blank" rel="noopener"></a></div></div>' +
-      '</section>' +
-      '<button type="button" class="da-btn" aria-controls="da-card">' + ICON.note + ICON.bars + '</button>';
+    root = document.createElement('div'); root.className = 'da';
+    root.innerHTML = '<section class="da-bar"><button type="button" class="da-play">' + ICON.play + ICON.pause + '</button>' +
+      '<div class="da-text"><p class="da-title" lang="en" dir="ltr"><span></span></p><p class="da-line" role="status"></p></div>' +
+      '<button type="button" class="da-mute">' + ICON.on + ICON.off + '</button><button type="button" class="da-hide">' + ICON.hide + '</button>' +
+      '<i class="da-track" aria-hidden="true"><b></b></i></section>' +
+      '<button type="button" class="da-pill"><span class="da-eq" aria-hidden="true"><i></i><i></i><i></i></span>' + ICON.note + '</button>';
     function $(s) { return root.querySelector(s); }
-    btn = $('.da-btn'); card = $('.da-card'); frame = $('.da-frame'); playBtn = $('.da-play');
-    closeBtn = $('.da-x'); status = $('.da-status'); link = $('.da-link'); titleEl = $('.da-title'); byEl = $('.da-by');
-    titleEl.textContent = cfg.title || 'Gair E Madhe Shahe Deen (Instrumental)';
-    $('bdi').textContent = cfg.credit || 'Bulbul Production';
-    link.href = 'https://www.youtube.com/watch?v=' + videoId();
-
-    btn.addEventListener('click', press);
-    closeBtn.addEventListener('click', close);
-    playBtn.addEventListener('click', function () {
-      if (state === 'playing' || state === 'loading') pause(); else play();
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen) close(); });
-    window.addEventListener('pagehide', pause);
-    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
-    render();
-    document.body.appendChild(root);
-    if (cfg.file) btn.removeAttribute('aria-controls');
-    else { // fetch the player code early (no video, no sound) so the opening tap can start it
-      var warm = function () { loadApi().catch(function () {}); };
-      if (window.requestIdleCallback) requestIdleCallback(warm, { timeout: 2500 }); else setTimeout(warm, 800);
+    bar = $('.da-bar'); pill = $('.da-pill'); playBtn = $('.da-play'); muteBtn = $('.da-mute'); hideBtn = $('.da-hide'); line = $('.da-line'); fill = $('.da-track b');
+    $('.da-title span').textContent = title;
+    playBtn.onclick = function () { if (state === 'playing' || state === 'loading') pause(); else play(); };
+    muteBtn.onclick = mute; hideBtn.onclick = function () { show(false, true); }; pill.onclick = function () { show(true, true); if (state === 'ready') play(); };
+    addEventListener('pagehide', function () { if (state === 'playing') pause(); });
+    new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    if (!cfg.file) {
+      spot = document.createElement('section'); spot.className = 'da-spot';
+      spot.innerHTML = '<p class="da-note"></p><div class="da-frame"></div><p class="da-cap" lang="en" dir="ltr"></p>';
+      note = spot.querySelector('.da-note'); frame = spot.querySelector('.da-frame'); spot.querySelector('.da-cap').textContent = title + ', ' + credit;
+      (document.querySelector('main') || document.body).appendChild(spot);
     }
+    document.body.appendChild(root); render(); setInterval(progress, 500);
+    /* get the song ready early (silent), so the opening tap can start it at once */
+    var warm = function () { if (cfg.file) fileAudio(); else if (!frame.firstChild) makePlayer(); };
+    if (document.readyState === 'complete') warm(); else addEventListener('load', function () { setTimeout(warm, 300); });
   }
 
-  window.DareesAudio = { start: start, open: open, close: close, toggle: toggle, get playing() { return state === 'playing'; } };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
-  else build();
+  window.DareesAudio = { start: start, open: function () { show(true); }, close: function () { show(false); }, toggle: function () { show(!shown); }, get playing() { return state === 'playing'; } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
 })();
