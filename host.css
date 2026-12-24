@@ -71,3 +71,4 @@ body{font-feature-settings:'liga' 0}
 .g-head,.g-row{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.g-head{margin:12px 0 0;font-size:14px;font-weight:500;color:var(--soft)}
 .g-row{margin-top:8px}.g-row input{margin:0;padding:11px 12px;min-width:0}.g-row .why{grid-column:1/-1;font-size:14px;margin-top:3px}.g-row .why:empty{display:none}.g-row.bad input{border-color:var(--red);background:#fff4f5}
 #addForm .btn{margin-top:14px}
+.aziz{margin-top:14px;padding:12px 14px;border-radius:10px;background:#fbf3e2;font-size:15px;text-wrap:pretty}.aziz b{font-weight:500;color:var(--green)}
