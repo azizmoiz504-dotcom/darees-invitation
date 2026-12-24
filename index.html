@@ -11,13 +11,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="دريس ني مجلس">
 <meta property="og:description" content="Saturday, 16 January 2027, 7:15 PM. Tap to open your invitation.">
-<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=29">
+<meta property="og:image" content="https://azizmoiz504-dotcom.github.io/darees-invitation/assets/og.jpg?v=30">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The Darees invitation card with a red flag and a chest of jewels">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" type="image/png" href="assets/icon.png?v=29">
-<link rel="apple-touch-icon" href="assets/icon.png?v=29">
+<link rel="icon" type="image/png" href="assets/icon.png?v=30">
+<link rel="apple-touch-icon" href="assets/icon.png?v=30">
 <link rel="preload" href="assets/fonts/kanz.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/gsans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/flag.webp" as="image">
@@ -29,12 +29,17 @@
   setTimeout(function () { if (!window.__dareesReady) d.classList.remove('js'); }, 3500);
 })(document.documentElement);
 </script>
-<link rel="stylesheet" href="invite.css?v=29">
-<link rel="stylesheet" href="audio.css?v=29">
-<script src="config.js?v=29" defer></script>
-<script src="api.js?v=29" defer></script>
-<script src="audio.js?v=29" defer></script>
-<script src="invite.js?v=29" defer></script>
+<link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<script>
+/* Ask the guest list straight away. Must be the same apiUrl as config.js; if it differs, this is simply ignored. */
+(function (m, u) { if (m) window.__early = { id: m[1], url: u, data: fetch(u + '?action=guest&id=' + m[1], { cache: 'no-store', credentials: 'omit' }).then(function (r) { return r.json(); }).catch(function () { return null; }) }; })(/[?&]g=([\w-]+)/.exec(location.search), 'https://script.google.com/macros/s/AKfycbzngSZssNjj4nVFS6P22thEWmFAaNC4NEfMjRQi0hhHrgXptpnFShEPOlBGBWpVpJut/exec');
+</script>
+<link rel="stylesheet" href="invite.css?v=30">
+<link rel="stylesheet" href="audio.css?v=30">
+<script src="config.js?v=30" defer></script>
+<script src="api.js?v=30" defer></script>
+<script src="audio.js?v=30" defer></script>
+<script src="invite.js?v=30" defer></script>
 </head>
 <body translate="no" class="notranslate">
 

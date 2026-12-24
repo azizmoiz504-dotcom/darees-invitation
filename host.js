@@ -3,7 +3,7 @@
   var API = window.DareesAPI, CFG = window.DAREES || {}, STORE = "darees-host-key";
   var $ = function (id) { return document.getElementById(id); };
   var key = "", guests = [], filter = "", loaded = false, loading = 0, version = 0, editing = null, deleting = null, toastTimer, fresh = {};
-  var HOSTS = CFG.hosts || [], host = "", group = "", messages = {}, lastSent = null, HOSTKEY = "darees-host-me";
+  var HOSTS = CFG.hosts || [], host = "", group = "", messages = {}, lastSent = null, HOSTKEY = "darees-host-me", CACHE = "darees-host-list", ALL = "9"; // slot 9 keeps the default message
   var IS = { yes: function (g) { return g.status === "yes"; }, no: function (g) { return g.status === "no"; }, wait: function (g) { return !g.status; } };
   var WORD = { yes: "Coming", no: "Not coming", wait: "No reply yet" };
 
@@ -33,7 +33,9 @@
   }
   function linkFor(g) {
     var base = String(CFG.siteUrl || "").trim() || new URL("./", location.href.split(/[?#]/)[0]).href;
-    return base.replace(/[?#].*$/, "") + "?g=" + encodeURIComponent(g.id);
+    /* his name travels in the link too, so the invitation can greet him at once */
+    var n = btoa(String.fromCharCode.apply(null, new TextEncoder().encode(g.name))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return base.replace(/[?#].*$/, "") + "?g=" + encodeURIComponent(g.id) + "#n=" + n;
   }
   function messageFor(g) {
     return templateFor(g.host).replace(/\{(name|link)\}/g, function (_, k) {
@@ -41,7 +43,7 @@
     });
   }
   function templateFor(h) {
-    var t = String(messages[h] || CFG.whatsappMessage || "Salaam {name},\n\n{link}");
+    var t = String(messages[h] || messages[ALL] || CFG.whatsappMessage || "Salaam {name},\n\n{link}");
     return t.indexOf("{link}") < 0 ? t.trim() + "\n\n{link}" : t; // the link can never be forgotten
   }
   /* "Mustafa N." and "Mustafa K." when two hosts share a first name */
@@ -89,7 +91,7 @@
   /* ---------- load: the list refreshes by itself every 10 seconds ---------- */
   function stop() {
     key = ""; guests = []; version++;
-    try { localStorage.removeItem(STORE); } catch (_) { /* private browsing */ }
+    try { localStorage.removeItem(STORE); localStorage.removeItem(CACHE); } catch (_) { /* private browsing */ }
     $("app").hidden = true; $("nokey").hidden = false;
   }
   async function load(force) {
@@ -138,19 +140,21 @@
   var drafts = {};
   function textFor(g) { return drafts[g.id] != null ? drafts[g.id] : messageFor(g); }
   function waUrl(g) {
-    var t = textFor(g).trim(), link = linkFor(g); if (t.indexOf(link) < 0) t = (t + "\n\n" + link).trim(); // his link always goes with it
+    var t = textFor(g).trim(), link = linkFor(g); if (t.indexOf("?g=" + g.id) < 0) t = (t + "\n\n" + link).trim(); // his link always goes with it
     return "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(t);
   }
   function openSend(g) {
     $("sFor").textContent = g.name; $("sText").value = textFor(g);
     $("sText").oninput = function () { drafts[g.id] = $("sText").value; waLink($("sGo"), g, false); };
+    $("sAll").textContent = host ? "Use these words for all my guests" : "Make these words the default for everyone";
+    $("sAll").onclick = async function () { if (await useForAll(g, $("sText").value)) $("sText").value = textFor(g); };
     waLink($("sGo"), g, false); $("sendDlg").showModal(); $("sText").setSelectionRange(0, 0); $("sText").scrollTop = 0; $("sGo").focus();
   }
   function waLink(a, g, run) {
     a.href = waUrl(g);
     a.target = "_blank"; a.rel = "noopener noreferrer";
     a.onclick = async function () {
-      if (dirty && g.host === host) saveMessage(); // the newest words are kept and used
+      if (dirty) saveMessage(); // the newest words are kept and used
       a.href = waUrl(g); if (!run) setTimeout(function () { $("sendDlg").close(); }, 0);
       if (run) lastSent = g.id;
       /* move to the next person at once; WhatsApp is already opening */
@@ -168,7 +172,9 @@
       b.setAttribute("aria-pressed", String(value.toLowerCase() === x[0].toLowerCase())); b.onclick = function () { set(x[0]); }; box.append(b);
     });
   }
+  function keep() { try { localStorage.setItem(CACHE, JSON.stringify({ k: key, g: guests, m: messages })); } catch (_) { /* private browsing */ } }
   function render() {
+    if (loaded) keep();
     var own = mine(), gs = groupsOf(own), none = own.some(function (g) { return !g.group; }), names = gs.concat(gs.length && none ? ["-"] : []);
     if (group && names.map(function (n) { return n.toLowerCase(); }).indexOf(group.toLowerCase()) < 0) group = "";
     var setGroup = function (n) { group = n; render(); };
@@ -181,16 +187,23 @@
       b.type = "button"; b.append(el("small", "", n + (n === 1 ? " guest" : " guests"))); b.setAttribute("aria-pressed", String(host === t[0])); if (t[0]) b.title = HOSTS[t[0] - 1];
       b.onclick = function () { choose(t[0]); }; return b;
     }));
-    $("start").hidden = !!host; $("mine").hidden = !host;
+    $("start").hidden = !!host; $("addBox").hidden = $("sendBox").hidden = $("mNo").hidden = !host;
+
+    /* the message: the default on Everyone, or a host's own */
+    if (!dirty) $("mText").value = toWords(templateFor(host || ALL));
+    $("mTitle").textContent = host ? "Your message to all your guests" : "Default message";
+    var owners = HOSTS.map(function (_, i) { return String(i + 1); }).filter(function (h) { return messages[h]; }).map(shortName);
+    $("mNote").textContent = host ? (messages[host] ? "You are using your own message." : "This is the default message. Change it only if you want your own words.")
+      : "Every guest gets this message with his own name and link, so nothing needs typing." + (owners.length ? " " + owners.join(" and ") + (owners.length > 1 ? " have their own messages." : " has his own message.") : "");
+    $("mView").textContent = toWords(templateFor(host || ALL)); $("mView").hidden = $("mChange").hidden = writing; $("msgForm").hidden = !writing;
+    $("mChange").textContent = host ? "Change my message" : "Change the default message";
+    $("mReset").textContent = host ? "Use the default" : "Use the first one"; $("mReset").hidden = !messages[host || ALL];
 
     ["yes", "no", "wait"].forEach(function (k) { $("n-" + k).textContent = own.filter(IS[k]).length; $("t-" + k).setAttribute("aria-pressed", String(filter === k)); });
 
     if (host) {
       /* 1: groups to reuse */
       pickRow($("groupPick"), gs, $("aGroup").value.trim(), function (n) { $("aGroup").value = n; render(); }, null);
-      /* 2: message */
-      if (!dirty) $("mText").value = toWords(templateFor(host));
-      $("mView").textContent = toWords(templateFor(host)); $("mView").hidden = $("mChange").hidden = writing; $("msgForm").hidden = !writing;
       /* 3: send */
       pickRow($("sendPick"), names, group, setGroup, "All my guests", many);
       var set = own.filter(inGroup).filter(function (g) { return g.phone; }), left = set.filter(function (g) { return !g.sentAt; }), done = set.length - left.length, next = left[0];
@@ -199,6 +212,7 @@
       $("next").hidden = !next; $("sendHow").hidden = !next;
       if (next) { waLink($("next"), next, true); $("nextName").textContent = $("nFor").textContent = next.name;
         if ($("nText").value !== textFor(next)) { $("nText").value = textFor(next); $("nText").scrollTop = 0; }
+        $("nAll").onclick = function () { useForAll(next, $("nText").value); };
         $("nText").oninput = function () { drafts[next.id] = $("nText").value; waLink($("next"), next, true); };
       }
       $("nBox").hidden = !next;
@@ -239,15 +253,24 @@
   function write(on) { writing = on; render(); if (on) { $("mText").focus(); $("mText").setSelectionRange(0, 0); $("mText").scrollTop = 0; } }
   $("mChange").addEventListener("click", function () { write(true); });
   $("mText").addEventListener("input", function () { dirty = true; $("mError").textContent = ""; });
-  $("mReset").addEventListener("click", function () { $("mText").value = toWords(CFG.whatsappMessage); dirty = true; });
+  $("mReset").addEventListener("click", async function () {
+    $("mText").value = toWords(host && messages[ALL] || CFG.whatsappMessage); dirty = true; if (await saveMessage()) { write(false); toast("Done"); }
+  });
+  /* words written for one guest become the message for all of them */
+  async function useForAll(g, text) {
+    $("mText").value = text.split(linkFor(g)).join("[their link]").split(g.name).join("[guest name]"); dirty = true;
+    var was = drafts[g.id]; delete drafts[g.id]; var ok = await saveMessage();
+    if (ok) toast(host ? "All your guests will get these words" : "This is now the default message"); else drafts[g.id] = was;
+    return ok;
+  }
   async function saveMessage() {
-    var h = host, text = toCode($("mText").value), was = messages[h];
-    if (!text) text = CFG.whatsappMessage;
+    var h = host || ALL, text = toCode($("mText").value), was = messages[h], base = host && messages[ALL] || CFG.whatsappMessage;
+    if (text === base.trim()) text = ""; // same as the default: keep following it
     messages[h] = text; dirty = false;
     var r = await save(function (k) { return API.hostMessage(k, h, text); }, null, null);
     if (r) { messages = r.value; render(); return true; }
     if (was) messages[h] = was; else delete messages[h];
-    if (host === h && !dirty) { $("mText").value = toWords(text); dirty = writing = true; render(); $("mError").textContent = "This message is not saved yet. Please press Save again."; }
+    if ((host || ALL) === h && !dirty) { $("mText").value = toWords(text || base); dirty = writing = true; render(); $("mError").textContent = "This message is not saved yet. Please press Save again."; }
     return false;
   }
   $("msgForm").addEventListener("submit", async function (e) {
@@ -268,7 +291,7 @@
     if (!g.host) { // added before the lists were split: one tap puts him on the right list
       var w = el("select", "whose"); w.setAttribute("aria-label", "Whose guest is " + g.name + "?");
       ["Whose guest?"].concat(HOSTS).forEach(function (n, i) { var o = el("option", "", n); o.value = i || ""; w.append(o); });
-      w.onchange = async function () { var h = w.value; if (!h) return; w.disabled = true; var r = await save(function (k) { return API.hostUpdate(k, g.id, { host: h }); }); if (r) { swap(r.value); toast(g.name + " is on " + shortName(h) + "\u2019s list"); } else w.disabled = false; };
+      w.onchange = async function () { var h = w.value; if (!h) return; w.blur(); g.host = h; render(); var r = await save(function (k) { return API.hostUpdate(k, g.id, { host: h }); }); if (r) { swap(r.value); toast(g.name + " is on " + shortName(h) + "\u2019s list"); } };
       w.onblur = function () { setTimeout(render, 400); };
       li.append(w);
     }
@@ -367,9 +390,10 @@
     e.preventDefault(); if ($("gSave").disabled) return;
     var c = check($("gName").value, $("gPhone").value), was = editing;
     if (c.errors.length) { $("gError").textContent = c.errors.join(". ") + "."; return; }
-    var r = await save(function (k) { return API.hostUpdate(k, was.id, { name: c.guest.name, phone: c.guest.phone, host: $("gHost").value, group: tidyGroup($("gGroup").value, $("gHost").value) }); }, $("gError"), $("gSave"));
-    if (!r) return;
-    $("guestDlg").close(); swap(r.value); toast("Changes saved");
+    var patch = { name: c.guest.name, phone: c.guest.phone, host: $("gHost").value, group: tidyGroup($("gGroup").value, $("gHost").value) };
+    $("guestDlg").close(); swap(Object.assign({}, was, patch)); // shown at once; if saving fails, the true list comes back
+    var r = await save(function (k) { return API.hostUpdate(k, was.id, patch); });
+    if (r) { swap(r.value); toast("Changes saved"); }
   });
 
   /* ---------- delete ---------- */
@@ -382,13 +406,9 @@
   $("delForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var g = deleting;
-    if (!g || $("delYes").disabled) return;
-    var r = await save(function (k) { return API.hostDelete(k, g.id); }, $("delError"), $("delYes"));
-    if (!r) return;
-    $("delDlg").close();
-    guests = guests.filter(function (x) { return x.id !== g.id; });
-    render();
-    toast(g.name + " deleted");
+    if (!g) return;
+    deleting = null; $("delDlg").close(); guests = guests.filter(function (x) { return x.id !== g.id; }); render();
+    if (await save(function (k) { return API.hostDelete(k, g.id); })) toast(g.name + " deleted");
   });
 
 
@@ -419,7 +439,9 @@
     var h = m && m[2]; try { if (!h) h = localStorage.getItem(HOSTKEY); } catch (_) { /* private browsing */ }
     host = HOSTS[h - 1] ? String(h) : "";
     if (!m) history.replaceState(null, "", "#k=" + key + (host ? "&h=" + host : "")); // so copying the address always copies the full link
-    $("nokey").hidden = true; $("app").hidden = false; loaded = false; render(); load(true);
+    $("nokey").hidden = true; $("app").hidden = false; loaded = false;
+    try { var c = JSON.parse(localStorage.getItem(CACHE)); if (c && c.k === key && Array.isArray(c.g)) { guests = c.g; messages = c.m || {}; loaded = true; } } catch (_) { /* no copy yet */ }
+    render(); load(true);
   }
   addEventListener("hashchange", start);
   start();

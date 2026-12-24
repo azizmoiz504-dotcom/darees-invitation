@@ -10,7 +10,8 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://script.google.com https://*.googleusercontent.com; base-uri 'none'">
 <title>Guest list</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23780324'/%3E%3Cpath d='M16 7l9 9-9 9-9-9z' fill='none' stroke='%23d9bd7c' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="host.css?v=29">
+<link rel="preconnect" href="https://script.google.com"><link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="stylesheet" href="host.css?v=30">
 </head>
 <body translate="no" class="notranslate">
 <svg class="sprite" aria-hidden="true">
@@ -43,8 +44,8 @@
   </section>
   <div id="problem" class="problem" role="alert" hidden><p></p><button class="btn" type="button">Try again</button></div>
 
-  <div id="mine" hidden>
-    <section class="box">
+  <div id="mine">
+    <section class="box" id="addBox">
       <h2><i>1</i>Add your guests</h2>
       <form id="addForm" novalidate autocomplete="off">
         <label for="aGroup">Group (optional)</label>
@@ -60,8 +61,9 @@
       </form>
     </section>
 
-    <section class="box">
-      <h2><i>2</i>Your message to all your guests</h2>
+    <section class="box" id="msgBox">
+      <h2><i id="mNo">2</i><span id="mTitle"></span></h2>
+      <p id="mNote" class="hint"></p>
       <p id="mView" dir="auto"></p>
       <button id="mChange" class="btn" type="button">Change the message</button>
       <form id="msgForm" hidden>
@@ -69,7 +71,7 @@
         <textarea id="mText" rows="8" maxlength="1400" dir="auto"></textarea>
         <p class="hint">Leave <b>[guest name]</b> and <b>[their link]</b> as they are. Each guest will see his own name and his own link.</p>
         <p id="mError" class="error" role="alert"></p>
-        <div class="two"><button id="mSave" class="btn primary" type="submit">Save</button><button id="mReset" class="btn" type="button">Start again</button></div>
+        <div class="two"><button id="mSave" class="btn primary" type="submit">Save</button><button id="mReset" class="btn" type="button">Use the default</button></div>
       </form>
     </section>
 
@@ -80,7 +82,8 @@
       <p id="sendState" class="hint"></p>
       <div id="nBox"><label for="nText">Message to <bdi id="nFor"></bdi></label>
         <textarea id="nText" rows="7" maxlength="1500" dir="auto"></textarea>
-        <p class="hint">Change anything you like. It changes only for him.</p></div>
+        <p class="hint">Change anything you like. It changes only for him.</p>
+        <button id="nAll" class="link" type="button">Use these words for all my guests</button></div>
       <a id="next" class="btn primary big"><svg aria-hidden="true"><use href="#i-chat"/></svg><span>Send to <bdi id="nextName"></bdi></span></a>
       <button id="undo" class="link" type="button" hidden></button>
       <p id="sendHow" class="hint">It opens your own WhatsApp with the message ready. Press send there, come back here, and the next person is waiting.</p>
@@ -114,6 +117,7 @@
     <h2 id="sendTitle">Message to <bdi id="sFor"></bdi></h2>
     <label for="sText" class="sr">Message</label><textarea id="sText" rows="11" maxlength="1500" dir="auto"></textarea>
     <p class="hint">Change anything you like. It changes only for him.</p>
+    <button id="sAll" class="link" type="button"></button>
     <div class="dlg-actions"><button class="btn" type="button" data-close>Cancel</button><a id="sGo" class="btn primary"><svg aria-hidden="true"><use href="#i-chat"/></svg>Send</a></div>
   </form>
 </dialog>
@@ -128,8 +132,8 @@
 </dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=29"></script>
-<script src="api.js?v=29"></script>
-<script src="host.js?v=29"></script>
+<script src="config.js?v=30"></script>
+<script src="api.js?v=30"></script>
+<script src="host.js?v=30"></script>
 </body>
 </html>

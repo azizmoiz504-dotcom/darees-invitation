@@ -44,6 +44,8 @@
 
   var live = {
     async getGuest(id) {
+      var early = window.__early; window.__early = null; // asked while the page was still loading
+      if (early && early.id === id && early.url === url) { var d = await early.data; if (d && d.ok) return d.guest; if (d && d.code) throw fail(d.error || "Something went wrong. Please try again.", d.code); }
       var sep = url.indexOf("?") < 0 ? "?" : "&";
       return (await request(url + sep + "action=guest&id=" + encodeURIComponent(id || ""))).guest;
     },

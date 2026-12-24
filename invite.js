@@ -173,18 +173,38 @@
       if (loadState === 'loading') { h.classList.add('wait'); if (cn) cn.classList.add('wait'); }
     }
   }
+  var touched = false, SEEN = 'darees-guest-' + gid;
+  function known() {
+    var h = null; try { h = JSON.parse(store('localStorage', SEEN)); } catch (e) {}
+    if (h && h.name) return h;
+    try {
+      var b = atob((/[#&]n=([\w-]+)/.exec(location.hash) || [])[1].replace(/-/g, '+').replace(/_/g, '/'));
+      var n = new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(b, function (c) { return c.charCodeAt(0); })).trim();
+      return n && n.length <= 80 ? { name: n } : null;
+    } catch (e) { return null; }
+  }
+  function remember() { if (guest) store('localStorage', SEEN, JSON.stringify({ name: guest.name, saved: saved })); }
   function load() {
     if (!gid) { loadState = 'none'; renderGuest(); renderRsvp(); return; }
-    loadState = 'loading'; renderGuest(); renderRsvp();
+    /* his name comes with the link (or from his last visit), so he is greeted at once while the sheet answers */
+    var hint = known();
+    if (hint) { guest = { name: hint.name }; saved = hint.saved || null; loadState = 'ready'; editing = !saved; fillForm(); }
+    else loadState = 'loading';
+    renderGuest(); renderRsvp(); fitAll();
     var slow = setTimeout(function () { $('dear').classList.remove('wait'); }, 2500);
     Promise.resolve().then(function () { return window.DareesAPI.getGuest(gid); }).then(function (g) {
       if (!g || !g.name) throw new Error(T.en.needLink);
+      var same = guest && guest.name === String(g.name), now = g.status === 'yes' || g.status === 'no' ? { status: g.status, message: String(g.message || '') } : null;
       guest = { name: String(g.name) };
-      waUrl = goodUrl(g.whatsappUrl);
-      if (g.status === 'yes' || g.status === 'no') saved = { status: g.status, message: String(g.message || '') };
-      loadState = 'ready'; editing = !saved; fillForm(); renderGuest(); fitAll();
+      waUrl = goodUrl(g.whatsappUrl); loadState = 'ready';
+      /* never disturb a reply he has already started */
+      if (!busy && !touched) { var was = JSON.stringify(saved); saved = now; if (!hint || was !== JSON.stringify(now)) { editing = !saved; fillForm(); } remember(); }
+      if (same) return;
+      renderGuest(); fitAll();
       [$('dear'), $('coverName')].forEach(function (e) { if (!e) return; e.classList.add('wait'); void e.offsetWidth; e.classList.remove('wait'); });
-    }).catch(function (e) { loadState = 'error'; badLink = !!e && e.code === 'notfound'; loadMsg = e instanceof TypeError ? '' : e && e.message; renderGuest(); })
+    }).catch(function (e) {
+      if (hint && (!e || e.code !== 'notfound')) return; // no internet for a moment: the name and the form stay
+      guest = null; loadState = 'error'; badLink = !!e && e.code === 'notfound'; loadMsg = e instanceof TypeError ? '' : e && e.message; renderGuest(); })
       .then(function () { clearTimeout(slow); renderRsvp(); });
   }
 
@@ -252,8 +272,8 @@
   }
   function count() { $('counter').textContent = msg.value.length + ' / 500'; }
   function setError(k) { errKey = k; $('formError').textContent = k ? (T.en[k] ? t(k) : k) : ''; }
-  msg.addEventListener('input', count);
-  form.addEventListener('change', function (e) { if (e.target.name === 'status') { pick.status = e.target.value; setError(''); } });
+  msg.addEventListener('input', function () { touched = true; count(); });
+  form.addEventListener('change', function (e) { touched = true; if (e.target.name === 'status') { pick.status = e.target.value; setError(''); } });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); if (busy) return;
     if (!pick.status) return setError('pick');
@@ -262,7 +282,7 @@
     busy = true; setError(''); $('send').setAttribute('aria-busy', 'true'); renderRsvp();
     Promise.resolve().then(function () { return window.DareesAPI.reply(gid, r); }).then(function (g) {
       waUrl = goodUrl(g && g.whatsappUrl); if (waUrl) openWa();
-      saved = r; editing = false; busy = false; renderRsvp();
+      saved = r; editing = false; busy = false; touched = false; remember(); renderRsvp();
       var f = $('doneChest'); f.hidden = r.status !== 'yes'; f.classList.remove('in'); void f.offsetWidth; f.classList.add('in');
       $('done').focus({ preventScroll: true });
       var b = $('done').getBoundingClientRect(); if (b.top < 20 || b.top > innerHeight * .6) scrollTo({ top: scrollY + b.top - innerHeight * .16, behavior: calm ? 'auto' : 'smooth' });
