@@ -137,8 +137,9 @@
   function waLink(a, g, run) {
     a.href = "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(messageFor(g));
     a.target = "_blank"; a.rel = "noopener noreferrer";
-    a.onclick = async function (e) {
-      if (dirty && g.host === host) { e.preventDefault(); $("mError").textContent = "Save your message first, then send."; $("mText").focus(); return; }
+    a.onclick = async function () {
+      if (dirty && g.host === host) saveMessage(); // the newest words are kept and used
+      a.href = "https://wa.me/" + g.phone + "?text=" + encodeURIComponent(messageFor(g));
       if (run) lastSent = g.id;
       /* move to the next person at once; WhatsApp is already opening */
       var was = g.sentAt; g.sentAt = new Date().toISOString(); setTimeout(render, 0);
@@ -176,7 +177,9 @@
       /* 1: groups to reuse */
       pickRow($("groupPick"), gs, $("aGroup").value.trim(), function (n) { $("aGroup").value = n; render(); }, null);
       /* 2: message */
-      if (!dirty) { $("mText").value = templateFor(host); msgState(); }
+      if (!dirty) $("mText").value = toWords(templateFor(host));
+      var eg = own.filter(inGroup).find(function (g) { return !g.sentAt; }) || own[0];
+      $("mView").textContent = eg ? messageFor(eg) : toWords(templateFor(host)); $("mView").hidden = $("mChange").hidden = writing; $("msgForm").hidden = !writing;
       /* 3: send */
       pickRow($("sendPick"), names, group, setGroup, "All my guests", many);
       var set = own.filter(inGroup).filter(function (g) { return g.phone; }), left = set.filter(function (g) { return !g.sentAt; }), done = set.length - left.length, next = left[0];
@@ -206,27 +209,36 @@
     }));
   }
   function choose(h) {
-    if (dirty && !confirm("Your message is not saved yet. Leave it?")) return;
-    dirty = false; host = h; group = ""; filter = ""; lastSent = null; $("aGroup").value = "";
+    if (dirty) saveMessage();
+    writing = false; host = h; group = ""; filter = ""; lastSent = null; $("aGroup").value = "";
     try { localStorage.setItem(HOSTKEY, h); } catch (_) { /* private browsing */ }
     history.replaceState(null, "", "#k=" + key + (h ? "&h=" + h : "")); // each host can keep a link to their own page
     render();
   }
 
   /* ---------- each host's own message ---------- */
-  var dirty = false;
-  function msgState() {
-    $("mSave").disabled = !dirty; $("mSave").textContent = dirty ? "Save message" : "Saved"; $("mReset").hidden = !messages[host] && !dirty;
-  }
-  $("mText").addEventListener("input", function () { dirty = $("mText").value !== templateFor(host); $("mError").textContent = ""; msgState(); });
-  $("mReset").addEventListener("click", function () { $("mText").value = CFG.whatsappMessage; dirty = $("mText").value !== templateFor(host); msgState(); });
+  /* people see plain words; the sheet keeps {name} and {link} */
+  var dirty = false, writing = false;
+  function toWords(t) { return t.replace(/\{name\}/g, "[guest name]").replace(/\{link\}/g, "[their link]"); }
+  function toCode(t) { return t.replace(/\[\s*guest name\s*\]/gi, "{name}").replace(/\[\s*their link\s*\]/gi, "{link}").trim(); }
+  function write(on) { writing = on; render(); if (on) { $("mText").focus(); $("mText").setSelectionRange(0, 0); $("mText").scrollTop = 0; } }
+  $("mChange").addEventListener("click", function () { write(true); });
+  $("mText").addEventListener("input", function () { dirty = true; $("mError").textContent = ""; });
+  $("mReset").addEventListener("click", function () { $("mText").value = toWords(CFG.whatsappMessage); dirty = true; });
   async function saveMessage() {
-    if (!$("mText").value.trim()) { $("mError").textContent = "Please write a message first."; return false; }
-    var h = host, r = await save(function (k) { return API.hostMessage(k, h, $("mText").value.trim()); }, $("mError"), $("mSave"));
-    if (!r) return false;
-    messages = r.value; dirty = false; render(); toast("Message saved"); return true;
+    var h = host, text = toCode($("mText").value), was = messages[h];
+    if (!text) text = CFG.whatsappMessage;
+    messages[h] = text; dirty = false;
+    var r = await save(function (k) { return API.hostMessage(k, h, text); }, null, null);
+    if (r) { messages = r.value; render(); return true; }
+    if (was) messages[h] = was; else delete messages[h];
+    if (host === h && !dirty) { $("mText").value = toWords(text); dirty = writing = true; render(); $("mError").textContent = "This message is not saved yet. Please press Save again."; }
+    return false;
   }
-  $("msgForm").addEventListener("submit", function (e) { e.preventDefault(); if (dirty) saveMessage(); });
+  $("msgForm").addEventListener("submit", async function (e) {
+    e.preventDefault(); if (!dirty) return write(false);
+    $("mSave").disabled = true; var ok = await saveMessage(); $("mSave").disabled = false; if (ok) { write(false); toast("Message saved"); }
+  });
   $("undo").addEventListener("click", async function () {
     var id = lastSent, r = await save(function (k) { return API.hostUpdate(k, id, { sentAt: false }); }); if (r) { lastSent = null; swap(r.value); }
   });
@@ -286,6 +298,18 @@
     });
     tidyGrid();
   });
+  /* phones that allow it (Chrome on Android) can pick people straight from the contacts */
+  if (navigator.contacts && navigator.contacts.select) {
+    $("fromPhone").hidden = false;
+    $("fromPhone").addEventListener("click", async function () {
+      var got; try { got = await navigator.contacts.select(["name", "tel"], { multiple: true }); } catch (_) { return; }
+      got.forEach(function (c) {
+        var free = cells().find(function (x) { return !x.n.value.trim() && !x.p.value.trim(); }) || cells()[(addRow(), cells().length - 1)];
+        free.n.value = (c.name && c.name[0] || "").slice(0, 80); free.p.value = c.tel && c.tel[0] || "";
+      });
+      tidyGrid();
+    });
+  }
   $("addForm").addEventListener("submit", async function (e) {
     e.preventDefault(); if ($("aSave").disabled) return;
     $("aError").textContent = "";

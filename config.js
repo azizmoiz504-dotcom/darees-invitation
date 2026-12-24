@@ -23,9 +23,7 @@ window.DAREES = {
   },
 
   audio: {
-    youtubeId: "_SFJaart6Zs",  // The part after "v=" in a YouTube link
-    startAt: 8.5,              // The second where the tune begins
-    file: ""                   // Or the song as a file in this website. Then there is no video at all
+    file: "assets/song.mp3"    // The song, already cut to begin where the tune begins
   },
 
   // The WhatsApp message. {name} and {link} are filled in for each guest. \n starts a new line.

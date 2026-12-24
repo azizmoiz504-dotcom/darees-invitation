@@ -94,3 +94,7 @@ body{font-feature-settings:'liga' 0}
 .who .tag{display:inline-block;margin-top:5px;padding:2px 10px;border-radius:12px;background:#f3e1dc;color:var(--green)}
 select{width:100%;min-height:50px;padding:11px 14px;margin-top:5px;font:inherit;color:inherit;font-size:17px;background:#fff;border:1px solid #b9a19a;border-radius:10px}
 #listPick:not([hidden]){margin:0 0 14px}
+
+#mView{margin-top:12px!important;white-space:pre-wrap;overflow-wrap:anywhere;background:#e7f6e4;border-radius:4px 14px 14px 14px;padding:14px 16px;margin:0 0 14px;line-height:1.5}
+#mChange,#fromPhone{width:100%}#fromPhone{margin:4px 0 16px}
+[hidden]{display:none!important}
